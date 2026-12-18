@@ -547,136 +547,220 @@ $('#del').onclick=()=>{
   const id=cur.id;$('#dlg').close();mutate(d=>{d.parts=d.parts.filter(x=>x.id!==id)});
 };
 
-/* ===== Canvas: плата + бегущие огоньки ===== */
+/* ===== Canvas: чип по центру + трассы + бегущие огоньки ===== */
 const cv=$('#cv'),cx=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let W,H,raf,t0=performance.now();
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const TAU=Math.PI*2;
-let nodes=[],edges=[],lights=[],pads=[];
+let traces=[],lights=[],cx0,cy0,chipS;
 
-function buildBoard(){
-  const cols=Math.max(5,Math.min(11,(W/110)|0));
-  const rows=Math.max(4,Math.min(8,(H/120)|0));
-  const ox=W*0.06,oy=H*0.08,gw=W*0.88,gh=H*0.84;
-  nodes=[];
-  for(let j=0;j<rows;j++){
-    for(let i=0;i<cols;i++){
-      nodes.push({
-        x:ox+(i/(cols-1||1))*gw+rnd(-14,14),
-        y:oy+(j/(rows-1||1))*gh+rnd(-14,14)
-      });
-    }
-  }
-  const idx=(i,j)=>j*cols+i;
-  edges=[];
-  for(let j=0;j<rows;j++){
-    for(let i=0;i<cols;i++){
-      if(i+1<cols && Math.random()>0.18)
-        edges.push({a:idx(i,j),b:idx(i+1,j)});
-      if(j+1<rows && Math.random()>0.22)
-        edges.push({a:idx(i,j),b:idx(i,j+1)});
-      if(i+1<cols&&j+1<rows&&Math.random()>0.82)
-        edges.push({a:idx(i,j),b:idx(i+1,j+1)});
-      if(i>0&&j+1<rows&&Math.random()>0.88)
-        edges.push({a:idx(i,j),b:idx(i-1,j+1)});
+function buildCircuit(){
+  cx0=W*0.5;cy0=H*0.48;
+  chipS=Math.min(W,H)*0.09;
+  traces=[];
+  const arms=8; // 8 направлений как у креста + диагонали
+  for(let a=0;a<arms;a++){
+    const base=a*(TAU/arms)+rnd(-0.08,0.08);
+    const branches=3+Math.random()*3|0;
+    for(let b=0;b<branches;b++){
+      const ang=base+rnd(-0.35,0.35);
+      const pts=[];
+      // старт от края чипа
+      let x=cx0+Math.cos(ang)*(chipS*0.95);
+      let y=cy0+Math.sin(ang)*(chipS*0.95);
+      pts.push([x,y]);
+      const segs=3+Math.random()*4|0;
+      let len=Math.min(W,H)*(0.12+Math.random()*0.22);
+      for(let s=0;s<segs;s++){
+        // ортогональные изломы как на реальных платах
+        const ortho=Math.random()>0.5;
+        const step=len/(segs)*(0.7+Math.random()*0.5);
+        if(ortho){
+          if(Math.random()>0.5) x+=Math.cos(ang)*step;
+          else y+=Math.sin(ang)*step;
+        }else{
+          x+=Math.cos(ang)*step*0.7+rnd(-8,8);
+          y+=Math.sin(ang)*step*0.7+rnd(-8,8);
+        }
+        // иногда резкий поворот 90°
+        if(Math.random()>0.55){
+          pts.push([x,y]);
+          if(Math.random()>0.5) x+=rnd(20,55)*(Math.random()>0.5?1:-1);
+          else y+=rnd(20,55)*(Math.random()>0.5?1:-1);
+        }
+        pts.push([x,y]);
+      }
+      // конечная площадка
+      const endR=rnd(3,5.5);
+      traces.push({pts,endR,endX:x,endY:y});
+      // ответвления от середины
+      if(Math.random()>0.5 && pts.length>2){
+        const mid=pts[1+Math.random()*(pts.length-2)|0];
+        const bx=mid[0],by=mid[1];
+        const bang=ang+rnd(-1.2,1.2);
+        const bpts=[[bx,by]];
+        let px=bx,py=by;
+        for(let k=0;k<2+Math.random()*2|0;k++){
+          px+=Math.cos(bang)*rnd(25,50);
+          py+=Math.sin(bang)*rnd(25,50);
+          if(Math.random()>0.4){
+            bpts.push([px,py]);
+            if(Math.random()>0.5) px+=rnd(15,40)*(Math.random()>0.5?1:-1);
+            else py+=rnd(15,40)*(Math.random()>0.5?1:-1);
+          }
+          bpts.push([px,py]);
+        }
+        traces.push({pts:bpts,endR:rnd(2.5,4.5),endX:px,endY:py});
+      }
     }
   }
   // огоньки по трассам
-  lights=edges.map(e=>({
-    e, t:rnd(0,1),
-    sp:rnd(0.12,0.35),
-    hue:Math.random()>0.45?0:1, // 0=red 1=purple
-    trail:rnd(0.08,0.18)
-  }));
-  // чуть больше огоньков на длинных трассах
-  for(let k=0;k<edges.length*0.4|0;k++){
-    const e=edges[Math.random()*edges.length|0];
-    lights.push({e,t:rnd(0,1),sp:rnd(0.1,0.3),hue:Math.random()>0.5?0:1,trail:rnd(0.06,0.14)});
+  lights=[];
+  for(const tr of traces){
+    const n=1+(Math.random()>0.6?1:0);
+    for(let i=0;i<n;i++){
+      lights.push({
+        tr,
+        t:rnd(0,1),
+        sp:rnd(0.15,0.4)*(Math.random()>0.5?1:-1),
+        hue:Math.random()>0.4?0:1,
+        trail:rnd(0.04,0.1)
+      });
+    }
   }
-  // контактные площадки / vias
-  pads=nodes.filter(()=>Math.random()>0.35).map(n=>({
-    x:n.x,y:n.y,r:rnd(2.2,4.2)
-  }));
 }
 
 function sz(){
   W=cv.width=innerWidth;H=cv.height=innerHeight;
-  buildBoard();
+  buildCircuit();
+}
+
+function pointOnTrace(pts,t){
+  // t 0..1 along polyline by segment count
+  if(pts.length<2) return {x:pts[0][0],y:pts[0][1]};
+  const n=pts.length-1;
+  const u=((t%1)+1)%1*n;
+  const i=Math.min(n-1,u|0);
+  const f=u-i;
+  return {
+    x:pts[i][0]+(pts[i+1][0]-pts[i][0])*f,
+    y:pts[i][1]+(pts[i+1][1]-pts[i][1])*f
+  };
+}
+
+function drawChip(s){
+  const half=s;
+  // корпус
+  const g=cx.createLinearGradient(-half,-half,half,half);
+  g.addColorStop(0,'#1a1228');
+  g.addColorStop(0.5,'#2a1a40');
+  g.addColorStop(1,'#140e20');
+  cx.fillStyle=g;
+  cx.strokeStyle='rgba(180,140,255,0.55)';
+  cx.lineWidth=2;
+  cx.beginPath();
+  cx.rect(-half,-half,half*2,half*2);
+  cx.fill();cx.stroke();
+  // внутренняя рамка
+  cx.strokeStyle='rgba(255,59,92,0.35)';
+  cx.lineWidth=1;
+  cx.strokeRect(-half*0.72,-half*0.72,half*1.44,half*1.44);
+  // центральный блик
+  const cg=cx.createRadialGradient(0,0,0,0,0,half*0.55);
+  cg.addColorStop(0,'rgba(220,200,255,0.25)');
+  cg.addColorStop(1,'rgba(220,200,255,0)');
+  cx.fillStyle=cg;
+  cx.beginPath();cx.arc(0,0,half*0.55,0,TAU);cx.fill();
+  // ножки по 4 сторонам
+  const pins=6;
+  cx.fillStyle='rgba(160,140,200,0.7)';
+  cx.strokeStyle='rgba(120,100,160,0.5)';
+  cx.lineWidth=1;
+  for(let i=0;i<pins;i++){
+    const p=(i/(pins-1)-0.5)*half*1.5;
+    // top
+    cx.fillRect(p-1.5,-half-7,3,7);
+    // bottom
+    cx.fillRect(p-1.5,half,3,7);
+    // left
+    cx.fillRect(-half-7,p-1.5,7,3);
+    // right
+    cx.fillRect(half,p-1.5,7,3);
+  }
 }
 
 function draw(now){
   const t=(now-t0)*0.001;
   cx.clearRect(0,0,W,H);
 
-  // лёгкая сетка платы
-  cx.save();
-  cx.strokeStyle='rgba(100,80,150,0.035)';
+  // едва заметная сетка
+  cx.strokeStyle='rgba(100,80,150,0.03)';
   cx.lineWidth=1;
-  for(let x=0;x<W;x+=40){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}
-  for(let y=0;y<H;y+=40){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}
-  cx.restore();
+  for(let x=0;x<W;x+=48){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}
+  for(let y=0;y<H;y+=48){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}
 
   // трассы
   cx.lineCap='round';cx.lineJoin='round';
-  for(const e of edges){
-    const A=nodes[e.a],B=nodes[e.b];
-    cx.strokeStyle='rgba(90,65,140,0.28)';
-    cx.lineWidth=2.4;
-    cx.beginPath();cx.moveTo(A.x,A.y);cx.lineTo(B.x,B.y);cx.stroke();
-    // тонкий внутренний контур
-    cx.strokeStyle='rgba(140,100,200,0.1)';
-    cx.lineWidth=1;
-    cx.beginPath();cx.moveTo(A.x,A.y);cx.lineTo(B.x,B.y);cx.stroke();
-  }
-
-  // vias / pads
-  for(const p of pads){
-    cx.fillStyle='rgba(30,22,48,0.9)';
-    cx.beginPath();cx.arc(p.x,p.y,p.r,0,TAU);cx.fill();
-    cx.strokeStyle='rgba(160,120,220,0.35)';
-    cx.lineWidth=1.2;
-    cx.beginPath();cx.arc(p.x,p.y,p.r,0,TAU);cx.stroke();
-    cx.fillStyle='rgba(80,60,120,0.5)';
-    cx.beginPath();cx.arc(p.x,p.y,p.r*0.35,0,TAU);cx.fill();
+  for(const tr of traces){
+    const pts=tr.pts;
+    if(pts.length<2) continue;
+    cx.strokeStyle='rgba(100,75,160,0.32)';
+    cx.lineWidth=2.2;
+    cx.beginPath();
+    cx.moveTo(pts[0][0],pts[0][1]);
+    for(let i=1;i<pts.length;i++) cx.lineTo(pts[i][0],pts[i][1]);
+    cx.stroke();
+    // конечная площадка
+    cx.fillStyle='rgba(20,14,36,0.95)';
+    cx.beginPath();cx.arc(tr.endX,tr.endY,tr.endR,0,TAU);cx.fill();
+    cx.strokeStyle='rgba(160,120,220,0.4)';
+    cx.lineWidth=1.3;
+    cx.beginPath();cx.arc(tr.endX,tr.endY,tr.endR,0,TAU);cx.stroke();
+    cx.fillStyle='rgba(90,70,130,0.55)';
+    cx.beginPath();cx.arc(tr.endX,tr.endY,tr.endR*0.35,0,TAU);cx.fill();
   }
 
   // бегущие огоньки
   for(const L of lights){
-    if(!still) L.t=(L.t+L.sp*0.016)%1;
-    const e=L.e,A=nodes[e.a],B=nodes[e.b];
-    const x=A.x+(B.x-A.x)*L.t;
-    const y=A.y+(B.y-A.y)*L.t;
+    if(!still){
+      L.t+=L.sp*0.012;
+      if(L.t>1) L.t-=1;
+      if(L.t<0) L.t+=1;
+    }
+    const pts=L.tr.pts;
+    const pos=pointOnTrace(pts,L.t);
     // хвост
-    const steps=5;
-    for(let s=steps;s>=0;s--){
-      const tt=(L.t-s*L.trail*0.15+1)%1;
-      const tx=A.x+(B.x-A.x)*tt;
-      const ty=A.y+(B.y-A.y)*tt;
-      const a=0.15+0.55*(1-s/steps);
-      const r=1.2+2.8*(1-s/steps);
-      if(L.hue===0){
-        cx.fillStyle=`rgba(255,59,92,${a})`;
-      }else{
-        cx.fillStyle=`rgba(168,85,247,${a})`;
-      }
-      cx.beginPath();cx.arc(tx,ty,r,0,TAU);cx.fill();
+    for(let s=4;s>=0;s--){
+      const tt=L.t-s*L.trail;
+      const p=pointOnTrace(pts,tt);
+      const a=0.12+0.5*(1-s/4);
+      const r=1+2.4*(1-s/4);
+      cx.fillStyle=L.hue===0?`rgba(255,59,92,${a})`:`rgba(168,85,247,${a})`;
+      cx.beginPath();cx.arc(p.x,p.y,r,0,TAU);cx.fill();
     }
-    // яркое ядро
-    const core=L.hue===0?'rgba(255,200,210,0.95)':'rgba(230,210,255,0.95)';
-    cx.fillStyle=core;
-    cx.beginPath();cx.arc(x,y,1.6,0,TAU);cx.fill();
-    // мягкое свечение
-    const g=cx.createRadialGradient(x,y,0,x,y,10);
-    if(L.hue===0){
-      g.addColorStop(0,'rgba(255,59,92,0.55)');
-      g.addColorStop(1,'rgba(255,59,92,0)');
-    }else{
-      g.addColorStop(0,'rgba(168,85,247,0.5)');
-      g.addColorStop(1,'rgba(168,85,247,0)');
-    }
+    // ядро
+    cx.fillStyle=L.hue===0?'rgba(255,210,220,0.95)':'rgba(230,215,255,0.95)';
+    cx.beginPath();cx.arc(pos.x,pos.y,1.5,0,TAU);cx.fill();
+    // glow
+    const g=cx.createRadialGradient(pos.x,pos.y,0,pos.x,pos.y,9);
+    if(L.hue===0){g.addColorStop(0,'rgba(255,59,92,0.5)');g.addColorStop(1,'rgba(255,59,92,0)')}
+    else{g.addColorStop(0,'rgba(168,85,247,0.45)');g.addColorStop(1,'rgba(168,85,247,0)')}
     cx.fillStyle=g;
-    cx.beginPath();cx.arc(x,y,10,0,TAU);cx.fill();
+    cx.beginPath();cx.arc(pos.x,pos.y,9,0,TAU);cx.fill();
   }
+
+  // центральный чип
+  cx.save();
+  cx.translate(cx0,cy0);
+  // мягкое свечение под чипом
+  const bg=cx.createRadialGradient(0,0,chipS*0.5,0,0,chipS*2.2);
+  bg.addColorStop(0,'rgba(168,85,247,0.12)');
+  bg.addColorStop(0.5,'rgba(255,59,92,0.05)');
+  bg.addColorStop(1,'rgba(0,0,0,0)');
+  cx.fillStyle=bg;
+  cx.beginPath();cx.arc(0,0,chipS*2.2,0,TAU);cx.fill();
+  drawChip(chipS);
+  cx.restore();
 
   if(!still) raf=requestAnimationFrame(draw);
 }
