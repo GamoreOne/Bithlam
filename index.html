@@ -547,269 +547,139 @@ $('#del').onclick=()=>{
   const id=cur.id;$('#dlg').close();mutate(d=>{d.parts=d.parts.filter(x=>x.id!==id)});
 };
 
-/* ===== Canvas: PCB Lab — новая анимация с нуля ===== */
+/* ===== Canvas: плата + бегущие огоньки ===== */
 const cv=$('#cv'),cx=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let W,H,raf,t0=performance.now();
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const TAU=Math.PI*2;
+let nodes=[],edges=[],lights=[],pads=[];
 
-/* состояние сцены */
-let nodes=[],edges=[],comps=[],electrons=[],solder=[],scope={x:0,y:0,tx:0,ty:0,r:0,scan:0};
-
-function buildGraph(){
-  const cols=Math.max(4,Math.min(9,(W/140)|0));
-  const rows=Math.max(3,Math.min(6,(H/160)|0));
-  const ox=W*0.08,oy=H*0.1,gw=W*0.84,gh=H*0.75;
+function buildBoard(){
+  const cols=Math.max(5,Math.min(11,(W/110)|0));
+  const rows=Math.max(4,Math.min(8,(H/120)|0));
+  const ox=W*0.06,oy=H*0.08,gw=W*0.88,gh=H*0.84;
   nodes=[];
   for(let j=0;j<rows;j++){
     for(let i=0;i<cols;i++){
-      const jitter=18;
       nodes.push({
-        x:ox+(i/(cols-1||1))*gw+rnd(-jitter,jitter),
-        y:oy+(j/(rows-1||1))*gh+rnd(-jitter,jitter),
-        pulse:rnd(0,TAU)
+        x:ox+(i/(cols-1||1))*gw+rnd(-14,14),
+        y:oy+(j/(rows-1||1))*gh+rnd(-14,14)
       });
     }
   }
-  edges=[];
   const idx=(i,j)=>j*cols+i;
+  edges=[];
   for(let j=0;j<rows;j++){
     for(let i=0;i<cols;i++){
-      if(i+1<cols && Math.random()>0.25) edges.push({a:idx(i,j),b:idx(i+1,j),ph:rnd(0,1),sp:rnd(0.08,0.22)});
-      if(j+1<rows && Math.random()>0.3) edges.push({a:idx(i,j),b:idx(i,j+1),ph:rnd(0,1),sp:rnd(0.08,0.22)});
-      // occasional diagonal
-      if(i+1<cols&&j+1<rows&&Math.random()>0.75) edges.push({a:idx(i,j),b:idx(i+1,j+1),ph:rnd(0,1),sp:rnd(0.06,0.15)});
+      if(i+1<cols && Math.random()>0.18)
+        edges.push({a:idx(i,j),b:idx(i+1,j)});
+      if(j+1<rows && Math.random()>0.22)
+        edges.push({a:idx(i,j),b:idx(i,j+1)});
+      if(i+1<cols&&j+1<rows&&Math.random()>0.82)
+        edges.push({a:idx(i,j),b:idx(i+1,j+1)});
+      if(i>0&&j+1<rows&&Math.random()>0.88)
+        edges.push({a:idx(i,j),b:idx(i-1,j+1)});
     }
   }
-  // components near some nodes
-  comps=nodes.filter(()=>Math.random()>0.55).map(n=>({
-    x:n.x+rnd(-12,12),y:n.y+rnd(-12,12),
-    k:Math.random()*5|0,s:rnd(10,22),rot:rnd(0,TAU),vr:rnd(-0.008,0.008),
-    bob:rnd(0,TAU)
+  // огоньки по трассам
+  lights=edges.map(e=>({
+    e, t:rnd(0,1),
+    sp:rnd(0.12,0.35),
+    hue:Math.random()>0.45?0:1, // 0=red 1=purple
+    trail:rnd(0.08,0.18)
   }));
-  electrons=edges.map(e=>({e,t:rnd(0,1),sp:e.sp*rnd(0.8,1.4)}));
-  solder=Array.from({length:Math.min(80,nodes.length*3)},()=>({
-    x:rnd(0,W),y:rnd(0,H),r:rnd(0.6,1.8),a:rnd(0.05,0.2),drift:rnd(0,TAU)
+  // чуть больше огоньков на длинных трассах
+  for(let k=0;k<edges.length*0.4|0;k++){
+    const e=edges[Math.random()*edges.length|0];
+    lights.push({e,t:rnd(0,1),sp:rnd(0.1,0.3),hue:Math.random()>0.5?0:1,trail:rnd(0.06,0.14)});
+  }
+  // контактные площадки / vias
+  pads=nodes.filter(()=>Math.random()>0.35).map(n=>({
+    x:n.x,y:n.y,r:rnd(2.2,4.2)
   }));
-  scope.r=Math.min(W,H)*0.18;
-  scope.x=scope.tx=W*0.5;scope.y=scope.ty=H*0.45;
 }
 
 function sz(){
   W=cv.width=innerWidth;H=cv.height=innerHeight;
-  buildGraph();
-}
-
-function drawComp(k,s){
-  cx.beginPath();
-  if(k===0){ // SMD chip
-    cx.rect(-s,-s*0.55,s*2,s*1.1);
-    for(let i=-2;i<=2;i++){
-      cx.moveTo(i*s*0.32,-s*0.55);cx.lineTo(i*s*0.32,-s*0.75);
-      cx.moveTo(i*s*0.32,s*0.55);cx.lineTo(i*s*0.32,s*0.75);
-    }
-  }else if(k===1){ // resistor
-    cx.moveTo(-s,0);cx.lineTo(-s*0.5,0);
-    cx.lineTo(-s*0.35,-s*0.28);cx.lineTo(-s*0.1,s*0.28);
-    cx.lineTo(s*0.15,-s*0.28);cx.lineTo(s*0.4,s*0.28);
-    cx.lineTo(s*0.5,0);cx.lineTo(s,0);
-  }else if(k===2){ // capacitor
-    cx.moveTo(-s,0);cx.lineTo(-s*0.15,0);
-    cx.moveTo(-s*0.15,-s*0.45);cx.lineTo(-s*0.15,s*0.45);
-    cx.moveTo(s*0.15,-s*0.45);cx.lineTo(s*0.15,s*0.45);
-    cx.moveTo(s*0.15,0);cx.lineTo(s,0);
-  }else if(k===3){ // LED
-    cx.moveTo(-s*0.2,-s*0.5);cx.lineTo(s*0.45,0);cx.lineTo(-s*0.2,s*0.5);cx.closePath();
-    cx.moveTo(s*0.5,-s*0.4);cx.lineTo(s*0.5,s*0.4);
-    cx.moveTo(s*0.55,-s*0.15);cx.lineTo(s*0.85,-s*0.35);
-    cx.moveTo(s*0.55,s*0.05);cx.lineTo(s*0.85,-s*0.1);
-  }else{ // crystal / coil
-    cx.arc(0,0,s*0.55,0,TAU);
-    cx.moveTo(-s*0.9,0);cx.lineTo(-s*0.55,0);
-    cx.moveTo(s*0.55,0);cx.lineTo(s*0.9,0);
-  }
-  cx.stroke();
+  buildBoard();
 }
 
 function draw(now){
   const t=(now-t0)*0.001;
   cx.clearRect(0,0,W,H);
 
-  // deep vignette grid
+  // лёгкая сетка платы
   cx.save();
-  cx.strokeStyle='rgba(120,90,180,0.04)';
+  cx.strokeStyle='rgba(100,80,150,0.035)';
   cx.lineWidth=1;
-  const gs=48;
-  for(let x=0;x<W;x+=gs){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}
-  for(let y=0;y<H;y+=gs){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}
+  for(let x=0;x<W;x+=40){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}
+  for(let y=0;y<H;y+=40){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}
   cx.restore();
 
-  // solder dust
-  for(const s of solder){
-    const px=s.x+Math.sin(t*0.3+s.drift)*8;
-    const py=s.y+Math.cos(t*0.25+s.drift)*6;
-    cx.fillStyle=`rgba(200,160,255,${s.a})`;
-    cx.beginPath();cx.arc(px,py,s.r,0,TAU);cx.fill();
-  }
-
-  // PCB traces
+  // трассы
   cx.lineCap='round';cx.lineJoin='round';
   for(const e of edges){
     const A=nodes[e.a],B=nodes[e.b];
-    // base trace
-    cx.strokeStyle='rgba(100,70,160,0.22)';
-    cx.lineWidth=2.2;
+    cx.strokeStyle='rgba(90,65,140,0.28)';
+    cx.lineWidth=2.4;
     cx.beginPath();cx.moveTo(A.x,A.y);cx.lineTo(B.x,B.y);cx.stroke();
-    // glowing core
-    cx.strokeStyle='rgba(168,85,247,0.12)';
-    cx.lineWidth=5;
-    cx.beginPath();cx.moveTo(A.x,A.y);cx.lineTo(B.x,B.y);cx.stroke();
-  }
-
-  // electrons along traces
-  for(const el of electrons){
-    if(!still) el.t=(el.t+el.sp*0.016)%1;
-    const e=el.e,A=nodes[e.a],B=nodes[e.b];
-    const x=A.x+(B.x-A.x)*el.t;
-    const y=A.y+(B.y-A.y)*el.t;
-    const g=cx.createRadialGradient(x,y,0,x,y,6);
-    g.addColorStop(0,'rgba(255,80,120,0.95)');
-    g.addColorStop(0.4,'rgba(255,59,92,0.5)');
-    g.addColorStop(1,'rgba(255,59,92,0)');
-    cx.fillStyle=g;
-    cx.beginPath();cx.arc(x,y,6,0,TAU);cx.fill();
-    cx.fillStyle='rgba(255,220,230,0.9)';
-    cx.beginPath();cx.arc(x,y,1.4,0,TAU);cx.fill();
-  }
-
-  // nodes (pads)
-  for(const n of nodes){
-    const p=0.55+0.45*Math.sin(t*2.2+n.pulse);
-    cx.fillStyle=`rgba(255,59,92,${0.15+0.25*p})`;
-    cx.beginPath();cx.arc(n.x,n.y,3.5+p,0,TAU);cx.fill();
-    cx.strokeStyle=`rgba(168,85,247,${0.2+0.3*p})`;
+    // тонкий внутренний контур
+    cx.strokeStyle='rgba(140,100,200,0.1)';
     cx.lineWidth=1;
-    cx.beginPath();cx.arc(n.x,n.y,6+p*1.5,0,TAU);cx.stroke();
-  }
-
-  // components
-  for(const c of comps){
-    if(!still){c.rot+=c.vr;c.bob+=0.02}
-    const by=Math.sin(c.bob)*3;
-    cx.save();
-    cx.translate(c.x,c.y+by);
-    cx.rotate(c.rot);
-    cx.strokeStyle='rgba(220,190,255,0.35)';
-    cx.lineWidth=1.4;
-    drawComp(c.k,c.s);
-    cx.restore();
-  }
-
-  // scope / microscope HUD following pointer
-  if(!still){
-    if(performance.now()-scope.idle>2800){
-      scope.tx=W*0.5+Math.cos(t*0.35)*W*0.28;
-      scope.ty=H*0.42+Math.sin(t*0.28)*H*0.22;
-    }
-    scope.x+=(scope.tx-scope.x)*0.06;
-    scope.y+=(scope.ty-scope.y)*0.06;
-    scope.scan+=0.4;
-  }
-  const R=scope.r;
-  const sx=scope.x,sy=scope.y;
-
-  // scope outer glow
-  const og=cx.createRadialGradient(sx,sy,R*0.6,sx,sy,R+20);
-  og.addColorStop(0,'rgba(168,85,247,0)');
-  og.addColorStop(0.7,'rgba(168,85,247,0.08)');
-  og.addColorStop(1,'rgba(255,59,92,0.12)');
-  cx.fillStyle=og;
-  cx.beginPath();cx.arc(sx,sy,R+20,0,TAU);cx.fill();
-
-  // clip magnified region
-  cx.save();
-  cx.beginPath();cx.arc(sx,sy,R,0,TAU);cx.clip();
-  cx.fillStyle='rgba(8,6,16,0.92)';
-  cx.fillRect(sx-R,sy-R,R*2,R*2);
-
-  // magnified content
-  const Z=2.4;
-  cx.save();
-  cx.translate(sx,sy);cx.scale(Z,Z);cx.translate(-sx,-sy);
-  // redraw traces magnified
-  for(const e of edges){
-    const A=nodes[e.a],B=nodes[e.b];
-    cx.strokeStyle='rgba(168,85,247,0.55)';
-    cx.lineWidth=2.5/Z;
     cx.beginPath();cx.moveTo(A.x,A.y);cx.lineTo(B.x,B.y);cx.stroke();
   }
-  for(const n of nodes){
-    cx.fillStyle='#ff3b5c';
-    cx.beginPath();cx.arc(n.x,n.y,4/Z,0,TAU);cx.fill();
-  }
-  for(const c of comps){
-    cx.save();cx.translate(c.x,c.y);cx.rotate(c.rot);
-    cx.strokeStyle='rgba(255,200,220,0.85)';cx.lineWidth=1.6/Z;
-    drawComp(c.k,c.s);cx.restore();
-  }
-  // scanlines inside scope
-  cx.strokeStyle='rgba(168,85,247,0.08)';cx.lineWidth=1/Z;
-  for(let i=-R;i<R;i+=7){
-    const yy=sy+i+((scope.scan*0.5)%7);
-    cx.beginPath();cx.moveTo(sx-R,yy);cx.lineTo(sx+R,yy);cx.stroke();
-  }
-  cx.restore(); // scale
-  cx.restore(); // clip
 
-  // scope ring
-  cx.strokeStyle='rgba(255,59,92,0.55)';
-  cx.lineWidth=2.5;
-  cx.beginPath();cx.arc(sx,sy,R,0,TAU);cx.stroke();
-  cx.strokeStyle='rgba(168,85,247,0.35)';
-  cx.lineWidth=1;
-  cx.beginPath();cx.arc(sx,sy,R+4,0,TAU);cx.stroke();
-
-  // reticle ticks
-  cx.strokeStyle='rgba(255,220,240,0.5)';
-  cx.lineWidth=1.2;
-  cx.beginPath();
-  for(let i=0;i<48;i++){
-    const a=i/48*TAU;
-    const len=i%6===0?10:4;
-    cx.moveTo(sx+Math.cos(a)*(R-len),sy+Math.sin(a)*(R-len));
-    cx.lineTo(sx+Math.cos(a)*R,sy+Math.sin(a)*R);
+  // vias / pads
+  for(const p of pads){
+    cx.fillStyle='rgba(30,22,48,0.9)';
+    cx.beginPath();cx.arc(p.x,p.y,p.r,0,TAU);cx.fill();
+    cx.strokeStyle='rgba(160,120,220,0.35)';
+    cx.lineWidth=1.2;
+    cx.beginPath();cx.arc(p.x,p.y,p.r,0,TAU);cx.stroke();
+    cx.fillStyle='rgba(80,60,120,0.5)';
+    cx.beginPath();cx.arc(p.x,p.y,p.r*0.35,0,TAU);cx.fill();
   }
-  // crosshair
-  cx.moveTo(sx-R*0.3,sy);cx.lineTo(sx+R*0.3,sy);
-  cx.moveTo(sx,sy-R*0.3);cx.lineTo(sx,sy+R*0.3);
-  cx.stroke();
-  // center dot
-  cx.fillStyle='rgba(255,59,92,0.7)';
-  cx.beginPath();cx.arc(sx,sy,2,0,TAU);cx.fill();
 
-  // HUD labels
-  cx.font='10px ui-monospace,monospace';
-  cx.fillStyle='rgba(200,180,255,0.45)';
-  cx.fillText('SCOPE ×2.4',sx-R,sy+R+16);
-  cx.fillText(`X ${sx|0}  Y ${sy|0}`,sx-R,sy+R+28);
-
-  // corner brackets (lab frame)
-  const m=28,bl=22;
-  cx.strokeStyle='rgba(168,85,247,0.2)';
-  cx.lineWidth=1.5;
-  // TL
-  cx.beginPath();cx.moveTo(m,m+bl);cx.lineTo(m,m);cx.lineTo(m+bl,m);cx.stroke();
-  // TR
-  cx.beginPath();cx.moveTo(W-m-bl,m);cx.lineTo(W-m,m);cx.lineTo(W-m,m+bl);cx.stroke();
-  // BL
-  cx.beginPath();cx.moveTo(m,H-m-bl);cx.lineTo(m,H-m);cx.lineTo(m+bl,H-m);cx.stroke();
-  // BR
-  cx.beginPath();cx.moveTo(W-m-bl,H-m);cx.lineTo(W-m,H-m);cx.lineTo(W-m,H-m-bl);cx.stroke();
+  // бегущие огоньки
+  for(const L of lights){
+    if(!still) L.t=(L.t+L.sp*0.016)%1;
+    const e=L.e,A=nodes[e.a],B=nodes[e.b];
+    const x=A.x+(B.x-A.x)*L.t;
+    const y=A.y+(B.y-A.y)*L.t;
+    // хвост
+    const steps=5;
+    for(let s=steps;s>=0;s--){
+      const tt=(L.t-s*L.trail*0.15+1)%1;
+      const tx=A.x+(B.x-A.x)*tt;
+      const ty=A.y+(B.y-A.y)*tt;
+      const a=0.15+0.55*(1-s/steps);
+      const r=1.2+2.8*(1-s/steps);
+      if(L.hue===0){
+        cx.fillStyle=`rgba(255,59,92,${a})`;
+      }else{
+        cx.fillStyle=`rgba(168,85,247,${a})`;
+      }
+      cx.beginPath();cx.arc(tx,ty,r,0,TAU);cx.fill();
+    }
+    // яркое ядро
+    const core=L.hue===0?'rgba(255,200,210,0.95)':'rgba(230,210,255,0.95)';
+    cx.fillStyle=core;
+    cx.beginPath();cx.arc(x,y,1.6,0,TAU);cx.fill();
+    // мягкое свечение
+    const g=cx.createRadialGradient(x,y,0,x,y,10);
+    if(L.hue===0){
+      g.addColorStop(0,'rgba(255,59,92,0.55)');
+      g.addColorStop(1,'rgba(255,59,92,0)');
+    }else{
+      g.addColorStop(0,'rgba(168,85,247,0.5)');
+      g.addColorStop(1,'rgba(168,85,247,0)');
+    }
+    cx.fillStyle=g;
+    cx.beginPath();cx.arc(x,y,10,0,TAU);cx.fill();
+  }
 
   if(!still) raf=requestAnimationFrame(draw);
 }
-scope.idle=0;
-addEventListener('pointermove',e=>{scope.tx=e.clientX;scope.ty=e.clientY;scope.idle=performance.now()});
 addEventListener('resize',()=>{sz();if(still)draw(performance.now())});
 sz();draw(performance.now());
 
