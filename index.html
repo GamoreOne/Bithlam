@@ -4,82 +4,175 @@
 <title>Datrox code · Запчасти</title>
 <style>
 :root{
-  --bg:#08060c;
-  --card:#12101a;
-  --line:#2a2438;
-  --tx:#f2eef8;
-  --mut:#9a92b0;
-  --ac:#e5484d;
-  --ac2:#9b5de5;
-  --glow:#e5484d55;
-  --glow2:#9b5de555;
-  --glass:rgba(28,22,40,.48);
-  --gline:rgba(255,200,220,.12);
+  --bg:#05040a;
+  --card:#0e0c16;
+  --line:#2c2440;
+  --tx:#f4f0fa;
+  --mut:#8f87a8;
+  --ac:#ff3b5c;
+  --ac2:#a855f7;
+  --ac3:#6366f1;
+  --glow:rgba(255,59,92,.45);
+  --glow2:rgba(168,85,247,.4);
+  --glass:rgba(14,12,22,.55);
+  --gline:rgba(200,180,255,.1);
+  --radius:16px;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--tx);
+  font:16px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif;
+  overflow-x:hidden;
+}
 input,button,select{font:inherit;color:inherit}
-input,select{width:100%;padding:11px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px}
-input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--ac2);outline-offset:1px}
-button{cursor:pointer;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;transition:transform .18s,box-shadow .25s,border-color .2s,background .2s}
-button:hover:not(:disabled){transform:translateY(-1px);border-color:var(--ac2)}
-button:active:not(:disabled){transform:translateY(0) scale(.98)}
-button.pr{background:linear-gradient(135deg,#e5484d,#9b5de5);border-color:transparent;color:#fff;font-weight:600;box-shadow:0 6px 22px var(--glow)}
-button.pr:hover:not(:disabled){box-shadow:0 8px 28px var(--glow2);filter:brightness(1.08)}
-.wrap{max-width:860px;margin:0 auto;padding:14px}
-.row{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+input,select{
+  width:100%;padding:12px 14px;
+  background:rgba(20,16,32,.7);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  transition:border-color .2s,box-shadow .2s;
+}
+input:focus-visible,button:focus-visible,select:focus-visible{
+  outline:none;border-color:var(--ac2);
+  box-shadow:0 0 0 3px rgba(168,85,247,.25);
+}
+button{
+  cursor:pointer;padding:11px 16px;
+  background:rgba(20,16,32,.7);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  transition:transform .15s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .2s,background .2s,filter .2s;
+}
+button:hover:not(:disabled){transform:translateY(-2px);border-color:rgba(168,85,247,.5)}
+button:active:not(:disabled){transform:translateY(0) scale(.97)}
+button.pr{
+  background:linear-gradient(135deg,#ff3b5c 0%,#a855f7 55%,#6366f1 100%);
+  border:none;color:#fff;font-weight:650;
+  box-shadow:0 8px 28px var(--glow),inset 0 1px 0 rgba(255,255,255,.2);
+}
+button.pr:hover:not(:disabled){filter:brightness(1.1);box-shadow:0 10px 36px var(--glow2)}
+button:disabled{opacity:.38;cursor:default;transform:none!important}
+.wrap{max-width:880px;margin:0 auto;padding:16px}
+.row{display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap}
 .row>*{flex:1}.row>button{flex:0 0 auto}
-.mut{color:var(--mut);font-size:14px}
-.card{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 13px;margin-bottom:8px;cursor:pointer;transition:border-color .25s,transform .25s,box-shadow .3s}
-.card:hover{border-color:var(--ac2);transform:translateY(-2px);box-shadow:0 10px 28px #0008}
-.box{background:linear-gradient(145deg,#e5484d,#9b5de5);border:0;color:#fff;font-weight:700;min-width:68px;padding:10px 8px;border-radius:12px;box-shadow:0 4px 16px var(--glow)}
+.mut{color:var(--mut);font-size:13.5px}
+.card{
+  display:flex;gap:14px;align-items:center;
+  background:var(--glass);
+  border:1px solid var(--gline);
+  border-radius:var(--radius);
+  padding:14px;
+  margin-bottom:10px;cursor:pointer;
+  backdrop-filter:blur(20px) saturate(140%);
+  -webkit-backdrop-filter:blur(20px) saturate(140%);
+  box-shadow:0 4px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.04);
+  transition:border-color .25s,transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .3s;
+  animation:cardIn .4s cubic-bezier(.2,.8,.2,1) both;
+}
+.card:hover{
+  border-color:rgba(168,85,247,.45);
+  transform:translateY(-3px);
+  box-shadow:0 16px 40px rgba(0,0,0,.45),0 0 0 1px rgba(168,85,247,.15);
+}
+.card.out{opacity:.5}
+.box{
+  background:linear-gradient(145deg,#ff3b5c,#a855f7);
+  border:0;color:#fff;font-weight:750;
+  min-width:70px;padding:12px 10px;border-radius:12px;
+  box-shadow:0 6px 18px var(--glow);
+  text-align:center;letter-spacing:.02em;
+}
 .info{flex:1;min-width:0;overflow-wrap:anywhere}
 .qty{font-weight:700;white-space:nowrap}
-dialog{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:14px;width:min(480px,94vw);padding:16px}
-dialog::backdrop{background:#000b}
-dialog{max-height:88vh;overflow:auto}
-label{display:block;margin:10px 0 4px;color:var(--mut);font-size:14px}
-#err{color:var(--ac);min-height:22px;margin-top:8px}
-#st{cursor:pointer}
-body::before{content:"";position:fixed;inset:0;z-index:-2;background:
-  radial-gradient(55% 42% at 50% 0,#3a1020 0,transparent 72%),
-  radial-gradient(40% 35% at 90% 85%,#2a1040 0,transparent 75%),
-  radial-gradient(30% 30% at 10% 70%,#1a0820 0,transparent 60%),
-  var(--bg);
-  animation:bgPulse 12s ease-in-out infinite alternate}
-@keyframes bgPulse{0%{filter:hue-rotate(0deg) brightness(1)}100%{filter:hue-rotate(12deg) brightness(1.08)}}
-#cv{position:fixed;inset:0;width:100%;height:100%;z-index:-1;opacity:.9;transition:opacity 1s}
-#lg{min-height:90vh;max-width:420px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;position:relative;animation:fadeIn .8s ease-out}
-#lg input{background:#1a1220cc;backdrop-filter:blur(8px)}
-.brand{margin:0;font:800 clamp(40px,12vw,64px)/1 system-ui,sans-serif;letter-spacing:-.055em;text-shadow:0 0 40px var(--glow),0 0 80px var(--glow2);animation:brandGlow 3s ease-in-out infinite alternate}
-.brand em,.top i{font-style:normal;background:linear-gradient(135deg,#e5484d,#c77dff);-webkit-background-clip:text;background-clip:text;color:transparent}
-@keyframes brandGlow{0%{text-shadow:0 0 30px var(--glow)}100%{text-shadow:0 0 50px var(--glow2),0 0 90px var(--glow)}}
-.sub{margin:8px 0 22px;font-size:15px;color:var(--mut);letter-spacing:.28em;text-transform:uppercase}
-#lg:after{content:'LAB  /  COMPONENTS  /  PRECISION';display:block;margin-top:34px;color:#7a6e90;font:600 10px/1.4 ui-monospace,monospace;letter-spacing:.22em;opacity:.8}
-.top{display:flex;align-items:baseline;gap:12px;margin:2px 0 14px;position:sticky;top:0;z-index:5;margin:0 -14px 12px;padding:12px 14px;background:rgba(10,8,16,.55);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);border-bottom:1px solid var(--gline)}
-.top b{font:800 22px/1 system-ui,sans-serif}
-button:disabled{opacity:.4;cursor:default}
-.card.out{opacity:.55}
 .side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-.use{padding:7px 12px;font-size:14px;min-height:40px}
+.use{padding:8px 14px;font-size:13.5px;min-height:40px}
 .tag{color:var(--ac);font-weight:700}
-#app{animation:fade .55s ease-out}
-dialog[open]{animation:pop .22s ease-out}
-@keyframes fade{from{opacity:0;transform:translateY(10px)}}
-@keyframes fadeIn{from{opacity:0;transform:translateY(16px)}}
-@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.96)}}
-@keyframes cardIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
-.card{animation:cardIn .35s ease-out both}
-@media (prefers-reduced-motion:reduce){#app,dialog[open],.card,body::before,.brand{animation:none}}
-#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--ac2);border-radius:12px;padding:10px 14px;z-index:20;box-shadow:0 8px 30px #000a;animation:pop .25s ease-out}
-.hrow{display:flex;gap:10px;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}
+dialog{
+  background:rgba(12,10,20,.88);
+  color:var(--tx);
+  border:1px solid var(--gline);
+  border-radius:20px;
+  width:min(480px,94vw);padding:20px;
+  max-height:88vh;overflow:auto;
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  box-shadow:0 24px 64px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06);
+}
+dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+dialog[open]{animation:pop .28s cubic-bezier(.2,.8,.2,1)}
+label{display:block;margin:12px 0 5px;color:var(--mut);font-size:13px;font-weight:500}
+#err{color:var(--ac);min-height:22px;margin-top:10px;font-size:14px}
+#st{cursor:pointer}
+/* ambient background */
+body::before{
+  content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%,rgba(168,85,247,.18),transparent 55%),
+    radial-gradient(ellipse 50% 40% at 100% 100%,rgba(255,59,92,.12),transparent 50%),
+    radial-gradient(ellipse 40% 30% at 0% 80%,rgba(99,102,241,.1),transparent 45%),
+    var(--bg);
+}
+#cv{position:fixed;inset:0;width:100%;height:100%;z-index:-1;opacity:1;transition:opacity .8s ease}
+/* login */
+#lg{
+  min-height:92vh;max-width:400px;margin:0 auto;
+  display:flex;flex-direction:column;justify-content:center;
+  position:relative;animation:fadeIn .9s cubic-bezier(.2,.8,.2,1);
+}
+#lg input{background:rgba(16,12,28,.75);backdrop-filter:blur(12px)}
+.brand{
+  margin:0;font:800 clamp(42px,11vw,68px)/.95 system-ui,sans-serif;
+  letter-spacing:-.04em;
+  background:linear-gradient(135deg,#fff 20%,#ff8a9a 50%,#c084fc 80%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 32px rgba(255,59,92,.35));
+}
+.brand em{font-style:normal;background:linear-gradient(135deg,#ff3b5c,#a855f7);-webkit-background-clip:text;background-clip:text;color:transparent}
+.top i{font-style:normal;background:linear-gradient(135deg,#ff3b5c,#a855f7);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{
+  margin:10px 0 28px;font-size:12px;color:var(--mut);
+  letter-spacing:.32em;text-transform:uppercase;font-weight:600;
+}
+#lg:after{
+  content:'PCB  ·  COMPONENTS  ·  SCOPE';
+  display:block;margin-top:40px;
+  color:rgba(143,135,168,.55);
+  font:600 10px/1.4 ui-monospace,monospace;letter-spacing:.28em;
+}
+.top{
+  display:flex;align-items:baseline;gap:12px;
+  position:sticky;top:0;z-index:5;
+  margin:0 -16px 14px;padding:14px 16px;
+  background:rgba(5,4,10,.65);
+  backdrop-filter:blur(24px) saturate(150%);
+  -webkit-backdrop-filter:blur(24px) saturate(150%);
+  border-bottom:1px solid var(--gline);
+}
+.top b{font:800 20px/1 system-ui,sans-serif}
+#app{animation:fade .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px) scale(.98)}}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.95)}}
+@keyframes cardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  #app,dialog[open],.card,#lg{animation:none}
+}
+#toast{
+  position:fixed;left:50%;bottom:22px;transform:translateX(-50%);
+  display:flex;gap:12px;align-items:center;
+  background:rgba(14,12,22,.9);border:1px solid rgba(168,85,247,.4);
+  border-radius:14px;padding:12px 16px;z-index:20;
+  box-shadow:0 12px 40px rgba(0,0,0,.5);animation:pop .3s cubic-bezier(.2,.8,.2,1);
+  backdrop-filter:blur(16px);
+}
+.hrow{display:flex;gap:10px;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
 .hide{display:none!important}
 #plab{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:9}
 .lab{background:#fff;color:#000;width:58mm;height:40mm;padding:2mm;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1mm;overflow:hidden}
 .lab b{font:800 11mm/1 Arial,sans-serif}
 .lab svg{width:52mm;height:13mm}
 #lt{width:100%;max-height:10mm;overflow:hidden;text-align:center;font:700 5mm/1.1 Arial,sans-serif;overflow-wrap:anywhere}
-.chip{padding:6px 12px;border-radius:16px;font-size:14px;min-height:38px}
+.chip{padding:7px 14px;border-radius:999px;font-size:13.5px;min-height:38px}
 @media screen{.lab{zoom:1.5}}
 @media print{
   @page{size:58mm 40mm;margin:0}
@@ -88,26 +181,41 @@ dialog[open]{animation:pop .22s ease-out}
   #plab{position:static;display:block!important;background:#fff}
   .np{display:none!important}
 }
-/* Матовое стекло */
-.card,input,select,button,dialog,#toast{background:var(--glass);border-color:var(--gline);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)}
-dialog,#toast{background:rgba(18,12,28,.72)}
-.card,dialog,#toast{box-shadow:0 8px 32px #0007,inset 0 1px 0 rgba(255,255,255,.06)}
-dialog::backdrop{background:#0009;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-body{font-size:17px}
-button,input,select{min-height:46px}
-.row.big>button{flex:1 1 0;min-height:52px;font-size:16px}
+body{font-size:16.5px}
+button,input,select{min-height:48px}
+.row.big>button{flex:1 1 0;min-height:52px;font-size:15px}
 .row.big>#mn{flex:0 0 auto}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
-.bch{flex:0 0 auto;border-radius:20px;padding:8px 14px;min-height:40px;transition:background .2s,transform .15s}
-.bch:hover{transform:scale(1.04)}
-.bch.on{background:linear-gradient(135deg,#e5484d,#9b5de5);border-color:transparent;color:#fff;box-shadow:0 4px 14px var(--glow)}
-.chk{display:flex;align-items:center;gap:8px;margin:10px 0 0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 14px;scrollbar-width:none}
+.bch{
+  flex:0 0 auto;border-radius:999px;padding:8px 16px;min-height:40px;
+  transition:background .2s,transform .15s,box-shadow .2s;
+}
+.bch:hover{transform:scale(1.05)}
+.bch.on{
+  background:linear-gradient(135deg,#ff3b5c,#a855f7);
+  border:none;color:#fff;
+  box-shadow:0 4px 16px var(--glow);
+}
+.chk{display:flex;align-items:center;gap:8px;margin:12px 0 0}
 .chk input{width:auto;min-height:0}
-.mi{width:100%;margin-bottom:8px;text-align:left}
-.steps{padding:16px;border:1px solid var(--gline);border-radius:12px;background:var(--glass)}
-.steps ol{margin:10px 0 0;padding-left:22px;line-height:1.9}
-#xlmain{background:linear-gradient(135deg,rgba(229,72,77,.25),rgba(155,93,229,.25));border-color:var(--ac2)}
-@media(max-width:520px){.wrap{padding:12px}.row.big{gap:7px}.row.big>button{font-size:13px;padding:10px 6px}.card{gap:9px}.side{gap:4px}.use{padding:7px 9px}}
+.mi{width:100%;margin-bottom:8px;text-align:left;border-radius:12px}
+.steps{
+  padding:20px;border:1px solid var(--gline);border-radius:var(--radius);
+  background:var(--glass);backdrop-filter:blur(16px);
+}
+.steps ol{margin:12px 0 0;padding-left:22px;line-height:1.95}
+#xlmain{
+  background:rgba(168,85,247,.12);
+  border-color:rgba(168,85,247,.35);
+}
+#xlmain:hover{background:rgba(168,85,247,.2)}
+@media(max-width:520px){
+  .wrap{padding:12px}
+  .row.big{gap:8px}
+  .row.big>button{font-size:12.5px;padding:10px 6px}
+  .card{gap:10px;padding:12px}
+  .side{gap:4px}.use{padding:7px 10px}
+}
 </style></head><body>
 
 <canvas id="cv"></canvas>
@@ -165,19 +273,53 @@ button,input,select{min-height:46px}
 </div>
 
 <script>
-const REPO='GamoreOne/Bithlam',FILE='parts.enc',ITER=600000,FIELDS=['box','name','cat','models','qty','note'];
+const REPO='GamoreOne/Bithlam',FILE='parts.enc',ITER=600000,FIELDS=['box','name','cat','models','qty','note'],IDB_NAME='datrox_parts',IDB_STORE='cache';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const enc=new TextEncoder(),dec=new TextDecoder();
 const START=['Дисплей переклейка'];
 const norm=d=>(d.parts=d.parts||[],d.boxes=d.boxes||[],d.names=d.names||{},d.log=d.log||[],d);
-let key,salt,sha=null,db={parts:[],boxes:[],names:{}},saving=Promise.resolve(),cur,bedit=null;
+let key,salt,sha=null,db={parts:[],boxes:[],names:{}},saving=Promise.resolve(),cur,bedit=null,online=navigator.onLine,dirty=false;
 const err=t=>{$('#err').textContent=t};
-const setSt=(t,e)=>{const s=$('#st');s.textContent=t;s.style.color=e?'var(--ac)':'';s.dataset.e=e?'1':'';if(e)snd('err');else if(t==='Сохранено')snd('glass')};
+const setSt=(t,e)=>{const s=$('#st');s.textContent=t;s.style.color=e?'var(--ac)':'';s.dataset.e=e?'1':'';if(e)snd('err');else if(t==='Сохранено'||t.includes('Синхронизировано'))snd('glass')};
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
 const unb64=t=>Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0));
 
-/* AES-256-GCM, ключ из пароля (PBKDF2). Файл: соль(16) + iv(12) + шифртекст. Токен GitHub лежит внутри зашифрованной базы. */
+/* ===== IndexedDB: локальный зашифрованный кэш для офлайна ===== */
+function idbOpen(){
+  return new Promise((res,rej)=>{
+    const r=indexedDB.open(IDB_NAME,1);
+    r.onupgradeneeded=()=>r.result.createObjectStore(IDB_STORE);
+    r.onsuccess=()=>res(r.result);
+    r.onerror=()=>rej(r.error);
+  });
+}
+async function idbGet(k){
+  try{const db=await idbOpen();return await new Promise((res,rej)=>{const t=db.transaction(IDB_STORE,'readonly');const q=t.objectStore(IDB_STORE).get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+  catch{return null}
+}
+async function idbSet(k,v){
+  try{const db=await idbOpen();return await new Promise((res,rej)=>{const t=db.transaction(IDB_STORE,'readwrite');t.objectStore(IDB_STORE).put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+  catch(e){console.warn('idb',e)}
+}
+async function saveLocal(){
+  try{
+    const sealed=await seal();
+    await idbSet('blob',sealed);
+    await idbSet('sha',sha||'');
+    await idbSet('dirty',dirty?1:0);
+    await idbSet('ts',Date.now());
+  }catch(e){console.warn('saveLocal',e)}
+}
+async function loadLocal(){
+  const blob=await idbGet('blob');
+  if(!blob)return null;
+  sha=(await idbGet('sha'))||null;
+  dirty=!!(await idbGet('dirty'));
+  return blob instanceof ArrayBuffer?new Uint8Array(blob):blob;
+}
+
+/* AES-256-GCM */
 async function derive(pw,s){
   const m=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
   return crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:ITER,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
@@ -203,34 +345,69 @@ async function pull(){
   return unb64(c);
 }
 async function push(){
-  const body={message:'Обновление базы '+new Date().toISOString(),content:b64(await seal())};
+  const sealed=await seal();
+  const body={message:'Обновление базы '+new Date().toISOString(),content:b64(sealed)};
   if(sha)body.sha=sha;
   const r=await api(`contents/${FILE}`,{method:'PUT',body:JSON.stringify(body)});
   if(r.status===409||r.status===422)return false;
   if(r.status===401||r.status===403)throw Error('токен недействителен или без прав, нажмите «Токен»');
   if(r.status===404)throw Error('репозиторий не найден или у токена нет доступа');
   if(!r.ok)throw Error('GitHub: '+r.status);
-  sha=(await r.json()).content.sha;return true;
+  sha=(await r.json()).content.sha;
+  dirty=false;
+  await idbSet('blob',sealed);await idbSet('sha',sha);await idbSet('dirty',0);
+  return true;
 }
 
+function netOk(){return navigator.onLine}
+function statusLine(){
+  if(!netOk())return dirty?'Офлайн · есть локальные изменения':'Офлайн · локальная копия';
+  return dirty?'Онлайн · ждёт синхронизации':'Онлайн';
+}
+
+/* Сохранение: всегда локально, при сети — в GitHub */
 function mutate(fn){
   fn(db);render();
+  dirty=true;
   saving=saving.then(async()=>{
-    setSt('Сохраняю…');
+    setSt(netOk()?'Сохраняю…':'Сохраняю локально…');
+    await saveLocal();
+    if(!netOk()){setSt('Офлайн · сохранено на устройстве');return}
     try{
       for(let i=0;i<3;i++){
-        if(await push()){setSt('Сохранено');return}
+        if(await push()){setSt('Сохранено · '+statusLine());return}
         const tk=db.token;db=norm(await unseal(await pull()));db.token=db.token||tk;fn(db);render();
       }
       throw Error('конфликт версий');
-    }catch(e){setSt('Не сохранено: '+e.message+'. Нажмите, чтобы повторить',1)}
+    }catch(e){
+      dirty=true;await saveLocal();
+      setSt('Локально сохранено. Сеть: '+e.message+'. Нажмите, чтобы повторить',1);
+    }
   });
   return saving;
 }
-$('#st').onclick=()=>{if($('#st').dataset.e)mutate(()=>{})};
+$('#st').onclick=()=>{if($('#st').dataset.e||dirty)syncNow()};
 $('#tkn').onclick=()=>{const t=(prompt('Новый токен GitHub')||'').trim();if(t)mutate(d=>{d.token=t})};
 
-/* ===== Сессия: пароль в sessionStorage (живёт до закрытия вкладки/браузера) ===== */
+/* Авто-синхронизация при появлении сети */
+async function syncNow(){
+  if(!key||!netOk())return;
+  setSt('Синхронизация…');
+  try{
+    await saveLocal();
+    for(let i=0;i<3;i++){
+      if(await push()){setSt('Синхронизировано · Онлайн');render();return}
+      const tk=db.token;
+      const remote=await pull();
+      if(remote){db=norm(await unseal(remote));db.token=db.token||tk;render()}
+    }
+    setSt('Синхронизация: конфликт. Нажмите ещё раз',1);
+  }catch(e){setSt('Синхронизация не удалась: '+e.message,1)}
+}
+window.addEventListener('online',()=>{online=true;if(key){setSt('Сеть появилась…');syncNow()}});
+window.addEventListener('offline',()=>{online=false;if(key)setSt(statusLine())});
+
+/* ===== Сессия ===== */
 function saveSession(pw){try{sessionStorage.setItem('dx_sess',pw)}catch{}}
 function clearSession(){try{sessionStorage.removeItem('dx_sess')}catch{}}
 function getSession(){try{return sessionStorage.getItem('dx_sess')||''}catch{return ''}}
@@ -238,12 +415,22 @@ function getSession(){try{return sessionStorage.getItem('dx_sess')||''}catch{ret
 async function doLogin(pw,setup){
   db={parts:[],boxes:[],names:{}};err('Проверяю…');
   try{
-    const b=await pull();
+    let b=null,fromLocal=false;
+    if(netOk()){
+      try{b=await pull()}catch(e){/* сеть недоступна или ошибка — пробуем локальный кэш */}
+    }
+    if(!b){
+      b=await loadLocal();
+      fromLocal=!!b;
+    }
     if(b){
       salt=b.slice(0,16);key=await derive(pw,salt);
       try{db=await unseal(b)}catch{snd('err');return err('Неверный пароль')}
+      if(fromLocal&&!netOk())setSt('Офлайн · локальная копия');
+      else if(fromLocal){/* подтянем с сервера в фоне */syncNow()}
     }else{
-      if(!setup){$('#su').classList.remove('hide');return err('Базы ещё нет. Первичная настройка: повторите пароль и вставьте токен GitHub.')}
+      if(!setup){$('#su').classList.remove('hide');return err(netOk()?'Базы ещё нет. Первичная настройка: повторите пароль и вставьте токен GitHub.':'Нет сети и нет локальной копии. Подключите интернет для первого входа.')}
+      if(!netOk())return err('Для создания базы нужен интернет');
       const tk=$('#tk').value.trim();
       if($('#pw2').value!==pw)return err('Пароли не совпадают');
       if(pw.length<12)return err('Пароль слишком короткий: нужно от 12 символов');
@@ -251,11 +438,14 @@ async function doLogin(pw,setup){
       salt=crypto.getRandomValues(new Uint8Array(16));key=await derive(pw,salt);
       db={parts:[],boxes:[],names:{},token:tk};sha=null;
       if(!await push())throw Error('не удалось создать базу');
+      await saveLocal();
     }
     norm(db);
     saveSession(pw);
     ['#pw','#pw2','#tk'].forEach(s=>$(s).value='');
-    cv.style.opacity=.35;snd('hero');$('#lg').classList.add('hide');$('#app').classList.remove('hide');setSt('');render();
+    cv.style.opacity=.35;snd('hero');$('#lg').classList.add('hide');$('#app').classList.remove('hide');
+    if(!fromLocal||netOk())setSt(statusLine());
+    render();
   }catch(e){err(e.message)}
 }
 
@@ -357,112 +547,271 @@ $('#del').onclick=()=>{
   const id=cur.id;$('#dlg').close();mutate(d=>{d.parts=d.parts.filter(x=>x.id!==id)});
 };
 
-/* ===== Canvas: микроскоп + радиодетали + максимум анимаций ===== */
+/* ===== Canvas: PCB Lab — новая анимация с нуля ===== */
 const cv=$('#cv'),cx=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let W,H,P=[],TR=[],sparks=[],raf,L={x:0,y:0,tx:0,ty:0,idle:0};
+let W,H,raf,t0=performance.now();
 const rnd=(a,b)=>a+Math.random()*(b-a);
+const TAU=Math.PI*2;
+
+/* состояние сцены */
+let nodes=[],edges=[],comps=[],electrons=[],solder=[],scope={x:0,y:0,tx:0,ty:0,r:0,scan:0};
+
+function buildGraph(){
+  const cols=Math.max(4,Math.min(9,(W/140)|0));
+  const rows=Math.max(3,Math.min(6,(H/160)|0));
+  const ox=W*0.08,oy=H*0.1,gw=W*0.84,gh=H*0.75;
+  nodes=[];
+  for(let j=0;j<rows;j++){
+    for(let i=0;i<cols;i++){
+      const jitter=18;
+      nodes.push({
+        x:ox+(i/(cols-1||1))*gw+rnd(-jitter,jitter),
+        y:oy+(j/(rows-1||1))*gh+rnd(-jitter,jitter),
+        pulse:rnd(0,TAU)
+      });
+    }
+  }
+  edges=[];
+  const idx=(i,j)=>j*cols+i;
+  for(let j=0;j<rows;j++){
+    for(let i=0;i<cols;i++){
+      if(i+1<cols && Math.random()>0.25) edges.push({a:idx(i,j),b:idx(i+1,j),ph:rnd(0,1),sp:rnd(0.08,0.22)});
+      if(j+1<rows && Math.random()>0.3) edges.push({a:idx(i,j),b:idx(i,j+1),ph:rnd(0,1),sp:rnd(0.08,0.22)});
+      // occasional diagonal
+      if(i+1<cols&&j+1<rows&&Math.random()>0.75) edges.push({a:idx(i,j),b:idx(i+1,j+1),ph:rnd(0,1),sp:rnd(0.06,0.15)});
+    }
+  }
+  // components near some nodes
+  comps=nodes.filter(()=>Math.random()>0.55).map(n=>({
+    x:n.x+rnd(-12,12),y:n.y+rnd(-12,12),
+    k:Math.random()*5|0,s:rnd(10,22),rot:rnd(0,TAU),vr:rnd(-0.008,0.008),
+    bob:rnd(0,TAU)
+  }));
+  electrons=edges.map(e=>({e,t:rnd(0,1),sp:e.sp*rnd(0.8,1.4)}));
+  solder=Array.from({length:Math.min(80,nodes.length*3)},()=>({
+    x:rnd(0,W),y:rnd(0,H),r:rnd(0.6,1.8),a:rnd(0.05,0.2),drift:rnd(0,TAU)
+  }));
+  scope.r=Math.min(W,H)*0.18;
+  scope.x=scope.tx=W*0.5;scope.y=scope.ty=H*0.45;
+}
+
 function sz(){
   W=cv.width=innerWidth;H=cv.height=innerHeight;
-  P=Array.from({length:Math.max(14,Math.min(36,W*H/16000|0))},()=>({
-    k:Math.random()*6|0,x:rnd(0,W),y:rnd(0,H),r:rnd(0,6.3),vr:rnd(-.004,.004),
-    vx:rnd(-.07,.07),vy:rnd(-.07,.07),s:rnd(14,38),pulse:Math.random()*Math.PI*2
-  }));
-  TR=Array.from({length:9},()=>{let x=rnd(0,W),y=rnd(0,H);const a=[[x,y]];for(let i=0;i<5;i++){if(i%2)y+=rnd(-1,1)*H*.28;else x+=rnd(-1,1)*W*.28;a.push([x,y])}return{a,o:Math.random(),v:rnd(.00005,.00012)}});
-  sparks=Array.from({length:40},()=>({x:rnd(0,W),y:rnd(0,H),vx:rnd(-.3,.3),vy:rnd(-.3,.3),life:rnd(0,1),s:rnd(1,2.5)}));
-  L.x=L.tx=W/2;L.y=L.ty=H/2;
+  buildGraph();
 }
-function part(k,s){
+
+function drawComp(k,s){
   cx.beginPath();
-  if(k===0){ /* DIP chip */
-    cx.rect(-s,-s*.7,s*2,s*1.4);
-    for(let i=-2;i<=2;i++){cx.moveTo(i*s*.35,-s*.7);cx.lineTo(i*s*.35,-s*.95);cx.moveTo(i*s*.35,s*.7);cx.lineTo(i*s*.35,s*.95)}
-    cx.moveTo(-s*.55,-s*.4);cx.arc(-s*.65,-s*.4,s*.12,0,7);
-  }else if(k===1){ /* resistor */
-    cx.rect(-s*.6,-s*.18,s*1.2,s*.36);cx.moveTo(-s,0);cx.lineTo(-s*.6,0);cx.moveTo(s*.6,0);cx.lineTo(s,0);
-    cx.moveTo(-s*.3,-s*.18);cx.lineTo(-s*.3,s*.18);cx.moveTo(s*.3,-s*.18);cx.lineTo(s*.3,s*.18);
-  }else if(k===2){ /* capacitor */
-    cx.rect(-s*.35,-s*.6,s*.7,s*1.2);cx.moveTo(-s*.35,-s*.25);cx.lineTo(s*.35,-s*.25);cx.moveTo(-s*.35,s*.25);cx.lineTo(s*.35,s*.25);
-  }else if(k===3){ /* gear / IC */
-    for(let i=0;i<16;i++){const a=i*Math.PI/8,r=i%2?s*.55:s*.8;cx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}
-    cx.closePath();cx.moveTo(s*.22,0);cx.arc(0,0,s*.22,0,7);
-  }else if(k===4){ /* LED */
-    cx.arc(0,0,s*.4,0,7);cx.moveTo(-s*.28,0);cx.lineTo(s*.28,0);cx.moveTo(0,-s*.28);cx.lineTo(0,s*.28);
-    cx.moveTo(s*.25,s*.25);cx.lineTo(s*.55,s*.55);cx.moveTo(s*.25,-s*.25);cx.lineTo(s*.55,-s*.55);
-  }else{ /* transistor */
-    cx.moveTo(0,-s*.7);cx.lineTo(s*.6,s*.5);cx.lineTo(-s*.6,s*.5);cx.closePath();
-    cx.moveTo(0,-s*.7);cx.lineTo(0,-s);cx.moveTo(-s*.35,s*.5);cx.lineTo(-s*.35,s*.85);cx.moveTo(s*.35,s*.5);cx.lineTo(s*.35,s*.85);
+  if(k===0){ // SMD chip
+    cx.rect(-s,-s*0.55,s*2,s*1.1);
+    for(let i=-2;i<=2;i++){
+      cx.moveTo(i*s*0.32,-s*0.55);cx.lineTo(i*s*0.32,-s*0.75);
+      cx.moveTo(i*s*0.32,s*0.55);cx.lineTo(i*s*0.32,s*0.75);
+    }
+  }else if(k===1){ // resistor
+    cx.moveTo(-s,0);cx.lineTo(-s*0.5,0);
+    cx.lineTo(-s*0.35,-s*0.28);cx.lineTo(-s*0.1,s*0.28);
+    cx.lineTo(s*0.15,-s*0.28);cx.lineTo(s*0.4,s*0.28);
+    cx.lineTo(s*0.5,0);cx.lineTo(s,0);
+  }else if(k===2){ // capacitor
+    cx.moveTo(-s,0);cx.lineTo(-s*0.15,0);
+    cx.moveTo(-s*0.15,-s*0.45);cx.lineTo(-s*0.15,s*0.45);
+    cx.moveTo(s*0.15,-s*0.45);cx.lineTo(s*0.15,s*0.45);
+    cx.moveTo(s*0.15,0);cx.lineTo(s,0);
+  }else if(k===3){ // LED
+    cx.moveTo(-s*0.2,-s*0.5);cx.lineTo(s*0.45,0);cx.lineTo(-s*0.2,s*0.5);cx.closePath();
+    cx.moveTo(s*0.5,-s*0.4);cx.lineTo(s*0.5,s*0.4);
+    cx.moveTo(s*0.55,-s*0.15);cx.lineTo(s*0.85,-s*0.35);
+    cx.moveTo(s*0.55,s*0.05);cx.lineTo(s*0.85,-s*0.1);
+  }else{ // crystal / coil
+    cx.arc(0,0,s*0.55,0,TAU);
+    cx.moveTo(-s*0.9,0);cx.lineTo(-s*0.55,0);
+    cx.moveTo(s*0.55,0);cx.lineTo(s*0.9,0);
   }
   cx.stroke();
 }
-function scene(col,lw){
-  cx.strokeStyle=col;cx.lineWidth=lw;cx.lineJoin='round';cx.lineCap='round';
-  for(const t of TR){cx.beginPath();t.a.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.stroke()}
-  for(const p of P){
-    cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);
-    const sc=1+Math.sin((performance.now()*.002)+p.pulse)*.06;
-    cx.scale(sc,sc);part(p.k,p.s);cx.restore();
-  }
-}
+
 function draw(now){
+  const t=(now-t0)*0.001;
   cx.clearRect(0,0,W,H);
+
+  // deep vignette grid
+  cx.save();
+  cx.strokeStyle='rgba(120,90,180,0.04)';
+  cx.lineWidth=1;
+  const gs=48;
+  for(let x=0;x<W;x+=gs){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}
+  for(let y=0;y<H;y+=gs){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}
+  cx.restore();
+
+  // solder dust
+  for(const s of solder){
+    const px=s.x+Math.sin(t*0.3+s.drift)*8;
+    const py=s.y+Math.cos(t*0.25+s.drift)*6;
+    cx.fillStyle=`rgba(200,160,255,${s.a})`;
+    cx.beginPath();cx.arc(px,py,s.r,0,TAU);cx.fill();
+  }
+
+  // PCB traces
+  cx.lineCap='round';cx.lineJoin='round';
+  for(const e of edges){
+    const A=nodes[e.a],B=nodes[e.b];
+    // base trace
+    cx.strokeStyle='rgba(100,70,160,0.22)';
+    cx.lineWidth=2.2;
+    cx.beginPath();cx.moveTo(A.x,A.y);cx.lineTo(B.x,B.y);cx.stroke();
+    // glowing core
+    cx.strokeStyle='rgba(168,85,247,0.12)';
+    cx.lineWidth=5;
+    cx.beginPath();cx.moveTo(A.x,A.y);cx.lineTo(B.x,B.y);cx.stroke();
+  }
+
+  // electrons along traces
+  for(const el of electrons){
+    if(!still) el.t=(el.t+el.sp*0.016)%1;
+    const e=el.e,A=nodes[e.a],B=nodes[e.b];
+    const x=A.x+(B.x-A.x)*el.t;
+    const y=A.y+(B.y-A.y)*el.t;
+    const g=cx.createRadialGradient(x,y,0,x,y,6);
+    g.addColorStop(0,'rgba(255,80,120,0.95)');
+    g.addColorStop(0.4,'rgba(255,59,92,0.5)');
+    g.addColorStop(1,'rgba(255,59,92,0)');
+    cx.fillStyle=g;
+    cx.beginPath();cx.arc(x,y,6,0,TAU);cx.fill();
+    cx.fillStyle='rgba(255,220,230,0.9)';
+    cx.beginPath();cx.arc(x,y,1.4,0,TAU);cx.fill();
+  }
+
+  // nodes (pads)
+  for(const n of nodes){
+    const p=0.55+0.45*Math.sin(t*2.2+n.pulse);
+    cx.fillStyle=`rgba(255,59,92,${0.15+0.25*p})`;
+    cx.beginPath();cx.arc(n.x,n.y,3.5+p,0,TAU);cx.fill();
+    cx.strokeStyle=`rgba(168,85,247,${0.2+0.3*p})`;
+    cx.lineWidth=1;
+    cx.beginPath();cx.arc(n.x,n.y,6+p*1.5,0,TAU);cx.stroke();
+  }
+
+  // components
+  for(const c of comps){
+    if(!still){c.rot+=c.vr;c.bob+=0.02}
+    const by=Math.sin(c.bob)*3;
+    cx.save();
+    cx.translate(c.x,c.y+by);
+    cx.rotate(c.rot);
+    cx.strokeStyle='rgba(220,190,255,0.35)';
+    cx.lineWidth=1.4;
+    drawComp(c.k,c.s);
+    cx.restore();
+  }
+
+  // scope / microscope HUD following pointer
   if(!still){
-    for(const p of P){p.x=(p.x+p.vx+W)%W;p.y=(p.y+p.vy+H)%H;p.r+=p.vr}
-    for(const s of sparks){s.x=(s.x+s.vx+W)%W;s.y=(s.y+s.vy+H)%H;s.life+=.008;if(s.life>1)s.life=0}
-    if(performance.now()-L.idle>2200){L.tx=W/2+Math.cos(now*.00035)*W*.34;L.ty=H/2+Math.sin(now*.0005)*H*.28}
-    L.x+=(L.tx-L.x)*.07;L.y+=(L.ty-L.y)*.07;
+    if(performance.now()-scope.idle>2800){
+      scope.tx=W*0.5+Math.cos(t*0.35)*W*0.28;
+      scope.ty=H*0.42+Math.sin(t*0.28)*H*0.22;
+    }
+    scope.x+=(scope.tx-scope.x)*0.06;
+    scope.y+=(scope.ty-scope.y)*0.06;
+    scope.scan+=0.4;
   }
-  // сетка
-  cx.save();cx.strokeStyle='rgba(180,140,220,.04)';cx.lineWidth=1;
-  for(let x=0;x<W;x+=38){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}
-  for(let y=0;y<H;y+=38){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}
-  cx.restore();
-  // искры
-  for(const s of sparks){
-    const a=Math.sin(s.life*Math.PI)*.55;
-    cx.fillStyle=`rgba(229,72,77,${a*.5})`;
-    cx.beginPath();cx.arc(s.x,s.y,s.s,0,7);cx.fill();
+  const R=scope.r;
+  const sx=scope.x,sy=scope.y;
+
+  // scope outer glow
+  const og=cx.createRadialGradient(sx,sy,R*0.6,sx,sy,R+20);
+  og.addColorStop(0,'rgba(168,85,247,0)');
+  og.addColorStop(0.7,'rgba(168,85,247,0.08)');
+  og.addColorStop(1,'rgba(255,59,92,0.12)');
+  cx.fillStyle=og;
+  cx.beginPath();cx.arc(sx,sy,R+20,0,TAU);cx.fill();
+
+  // clip magnified region
+  cx.save();
+  cx.beginPath();cx.arc(sx,sy,R,0,TAU);cx.clip();
+  cx.fillStyle='rgba(8,6,16,0.92)';
+  cx.fillRect(sx-R,sy-R,R*2,R*2);
+
+  // magnified content
+  const Z=2.4;
+  cx.save();
+  cx.translate(sx,sy);cx.scale(Z,Z);cx.translate(-sx,-sy);
+  // redraw traces magnified
+  for(const e of edges){
+    const A=nodes[e.a],B=nodes[e.b];
+    cx.strokeStyle='rgba(168,85,247,0.55)';
+    cx.lineWidth=2.5/Z;
+    cx.beginPath();cx.moveTo(A.x,A.y);cx.lineTo(B.x,B.y);cx.stroke();
   }
-  scene('rgba(155,93,229,.22)',1);
-  // точки на трассах
-  cx.fillStyle='#e5484d';
-  for(const t of TR){
-    const n=t.a.length-1,u=((now||0)*t.v+t.o)%1*n,i=u|0,f=u-i,a=t.a[i],b=t.a[i+1]||t.a[0];
-    cx.beginPath();cx.arc(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,2.8,0,7);cx.fill();
+  for(const n of nodes){
+    cx.fillStyle='#ff3b5c';
+    cx.beginPath();cx.arc(n.x,n.y,4/Z,0,TAU);cx.fill();
   }
-  // линза микроскопа
-  const R=Math.min(W,H)*.22,Z=2.35;
-  cx.save();cx.beginPath();cx.arc(L.x,L.y,R,0,7);cx.clip();
-  cx.fillStyle='#100814';cx.fillRect(L.x-R,L.y-R,R*2,R*2);
-  cx.translate(L.x,L.y);cx.scale(Z,Z);cx.translate(-L.x,-L.y);
-  scene('rgba(255,120,160,.92)',1.5/Z);
-  // сканирующие линии внутри линзы
-  cx.strokeStyle='rgba(155,93,229,.12)';cx.lineWidth=1/Z;
-  const scanY=((now*.04)%(R*2))-R;
-  for(let i=-3;i<=3;i++){cx.beginPath();cx.moveTo(L.x-R,L.y+scanY+i*12);cx.lineTo(L.x+R,L.y+scanY+i*12);cx.stroke()}
-  cx.restore();
-  // ободок линзы
-  const grad=cx.createRadialGradient(L.x,L.y,R*.7,L.x,L.y,R+6);
-  grad.addColorStop(0,'rgba(229,72,77,0)');grad.addColorStop(.7,'rgba(229,72,77,.4)');grad.addColorStop(1,'rgba(155,93,229,.7)');
-  cx.strokeStyle=grad;cx.lineWidth=4;cx.beginPath();cx.arc(L.x,L.y,R,0,7);cx.stroke();
-  // риски
-  cx.strokeStyle='rgba(255,200,220,.55)';cx.lineWidth=1.2;cx.beginPath();
-  for(let i=0;i<72;i++){const a=i*Math.PI/36,l=i%6?5:11;cx.moveTo(L.x+Math.cos(a)*(R-l),L.y+Math.sin(a)*(R-l));cx.lineTo(L.x+Math.cos(a)*R,L.y+Math.sin(a)*R)}
-  cx.moveTo(L.x-R*.38,L.y);cx.lineTo(L.x+R*.38,L.y);cx.moveTo(L.x,L.y-R*.38);cx.lineTo(L.x,L.y+R*.38);cx.stroke();
-  // крест прицела
-  cx.strokeStyle='rgba(229,72,77,.35)';cx.lineWidth=1;
-  cx.beginPath();cx.moveTo(L.x-8,L.y);cx.lineTo(L.x+8,L.y);cx.moveTo(L.x,L.y-8);cx.lineTo(L.x,L.y+8);cx.stroke();
-  // силуэт микроскопа
-  cx.save();cx.translate(W*.84,H*.78);cx.strokeStyle='rgba(180,140,220,.22)';cx.lineWidth=5;cx.lineCap='round';
-  cx.beginPath();cx.moveTo(-36,78);cx.lineTo(20,78);cx.lineTo(20,50);cx.quadraticCurveTo(20,6,-22,-6);cx.lineTo(-45,-28);cx.stroke();
-  cx.lineWidth=10;cx.beginPath();cx.moveTo(-50,-34);cx.lineTo(-22,-64);cx.stroke();
-  cx.lineWidth=3;cx.beginPath();cx.arc(-54,-38,11,0,7);cx.stroke();
-  // лёгкое свечение у основания
-  cx.fillStyle='rgba(155,93,229,.08)';cx.beginPath();cx.ellipse(0,80,50,12,0,0,7);cx.fill();
-  cx.restore();
-  if(!still)raf=requestAnimationFrame(draw);
+  for(const c of comps){
+    cx.save();cx.translate(c.x,c.y);cx.rotate(c.rot);
+    cx.strokeStyle='rgba(255,200,220,0.85)';cx.lineWidth=1.6/Z;
+    drawComp(c.k,c.s);cx.restore();
+  }
+  // scanlines inside scope
+  cx.strokeStyle='rgba(168,85,247,0.08)';cx.lineWidth=1/Z;
+  for(let i=-R;i<R;i+=7){
+    const yy=sy+i+((scope.scan*0.5)%7);
+    cx.beginPath();cx.moveTo(sx-R,yy);cx.lineTo(sx+R,yy);cx.stroke();
+  }
+  cx.restore(); // scale
+  cx.restore(); // clip
+
+  // scope ring
+  cx.strokeStyle='rgba(255,59,92,0.55)';
+  cx.lineWidth=2.5;
+  cx.beginPath();cx.arc(sx,sy,R,0,TAU);cx.stroke();
+  cx.strokeStyle='rgba(168,85,247,0.35)';
+  cx.lineWidth=1;
+  cx.beginPath();cx.arc(sx,sy,R+4,0,TAU);cx.stroke();
+
+  // reticle ticks
+  cx.strokeStyle='rgba(255,220,240,0.5)';
+  cx.lineWidth=1.2;
+  cx.beginPath();
+  for(let i=0;i<48;i++){
+    const a=i/48*TAU;
+    const len=i%6===0?10:4;
+    cx.moveTo(sx+Math.cos(a)*(R-len),sy+Math.sin(a)*(R-len));
+    cx.lineTo(sx+Math.cos(a)*R,sy+Math.sin(a)*R);
+  }
+  // crosshair
+  cx.moveTo(sx-R*0.3,sy);cx.lineTo(sx+R*0.3,sy);
+  cx.moveTo(sx,sy-R*0.3);cx.lineTo(sx,sy+R*0.3);
+  cx.stroke();
+  // center dot
+  cx.fillStyle='rgba(255,59,92,0.7)';
+  cx.beginPath();cx.arc(sx,sy,2,0,TAU);cx.fill();
+
+  // HUD labels
+  cx.font='10px ui-monospace,monospace';
+  cx.fillStyle='rgba(200,180,255,0.45)';
+  cx.fillText('SCOPE ×2.4',sx-R,sy+R+16);
+  cx.fillText(`X ${sx|0}  Y ${sy|0}`,sx-R,sy+R+28);
+
+  // corner brackets (lab frame)
+  const m=28,bl=22;
+  cx.strokeStyle='rgba(168,85,247,0.2)';
+  cx.lineWidth=1.5;
+  // TL
+  cx.beginPath();cx.moveTo(m,m+bl);cx.lineTo(m,m);cx.lineTo(m+bl,m);cx.stroke();
+  // TR
+  cx.beginPath();cx.moveTo(W-m-bl,m);cx.lineTo(W-m,m);cx.lineTo(W-m,m+bl);cx.stroke();
+  // BL
+  cx.beginPath();cx.moveTo(m,H-m-bl);cx.lineTo(m,H-m);cx.lineTo(m+bl,H-m);cx.stroke();
+  // BR
+  cx.beginPath();cx.moveTo(W-m-bl,H-m);cx.lineTo(W-m,H-m);cx.lineTo(W-m,H-m-bl);cx.stroke();
+
+  if(!still) raf=requestAnimationFrame(draw);
 }
-addEventListener('pointermove',e=>{L.tx=e.clientX;L.ty=e.clientY;L.idle=performance.now()});
-addEventListener('resize',()=>{sz();if(still)draw(0)});sz();draw(0);
+scope.idle=0;
+addEventListener('pointermove',e=>{scope.tx=e.clientX;scope.ty=e.clientY;scope.idle=performance.now()});
+addEventListener('resize',()=>{sz();if(still)draw(performance.now())});
+sz();draw(performance.now());
 
 /* Использовать запчасть */
 let toastT;
