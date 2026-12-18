@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Datrox code · Запчасти</title>
 <style>
-:root{--bg:#101316;--card:#1a2022;--line:#34343b;--tx:#ececf0;--mut:#9a9aa6;--ac:#d58a45}
+:root{--bg:#121214;--card:#1b1b1f;--line:#34343b;--tx:#ececf0;--mut:#9a9aa6;--ac:#e5484d}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
 input,button,select{font:inherit;color:inherit}
@@ -25,26 +25,12 @@ dialog{max-height:88vh;overflow:auto}
 label{display:block;margin:10px 0 4px;color:var(--mut);font-size:14px}
 #err{color:var(--ac);min-height:22px;margin-top:8px}
 #st{cursor:pointer}
-body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(55% 42% at 50% 0,#293c3c 0,transparent 72%),radial-gradient(40% 35% at 90% 85%,#3c291b 0,transparent 75%),var(--bg)}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(70% 45% at 50% 0,#3d1318 0,transparent 70%),var(--bg)}
 #cv{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
 #lg{min-height:90vh;max-width:420px;margin:0 auto;display:flex;flex-direction:column;justify-content:center}
 #lg input{background:#1b1b1fcc;backdrop-filter:blur(6px)}
 .brand{margin:0;font:800 clamp(40px,12vw,64px)/1 system-ui,sans-serif;text-shadow:0 0 30px #e5484d88}
 .brand em,.top i{font-style:normal;color:var(--ac)}
-/* Мастерская: графит, тёплый металл и лабораторные акценты */
-.brand{letter-spacing:-.055em;text-shadow:0 0 34px #d58a4544}
-.sub{letter-spacing:.22em;text-transform:uppercase;font-size:13px}
-.card{border-radius:14px;padding:13px;background:linear-gradient(145deg,rgba(38,48,49,.78),rgba(22,27,29,.82))}
-button,input,select{border-radius:11px}
-button.pr{background:linear-gradient(135deg,#d99b5b,#a96632);border-color:#d99b5b;box-shadow:0 5px 18px #d58a4533}
-.box{background:linear-gradient(145deg,#e0a45e,#95602f);box-shadow:0 4px 14px #d58a4533}
-.steps{border-radius:14px;background:linear-gradient(145deg,#202b2c,#171c1e)}
-#lg{position:relative}
-#lg:after{content:'LAB  /  COMPONENTS  /  PRECISION';display:block;margin-top:34px;color:#83918e;font:600 10px/1.4 ui-monospace,monospace;letter-spacing:.22em}
-.top{border-color:#ffffff18}
-#cv{opacity:.85;filter:saturate(.8)}
-.menuhint{font-size:12px;color:var(--mut);margin:4px 0 12px}
-@media(max-width:520px){.wrap{padding:12px}.row.big{gap:7px}.row.big>button{font-size:14px;padding:10px 8px}.card{gap:9px}.side{gap:4px}.use{padding:7px 9px}}
 .sub{margin:8px 0 22px;font-size:18px;color:var(--mut);letter-spacing:.3em}
 .top{display:flex;align-items:baseline;gap:12px;margin:2px 0 14px}
 .top b{font:800 22px/1 system-ui,sans-serif}
@@ -85,21 +71,8 @@ dialog,#toast{background:rgba(28,28,34,.62)}
 .card,dialog,#toast{box-shadow:0 8px 32px #0006,inset 0 1px 0 rgba(255,255,255,.08)}
 dialog::backdrop{background:#0008;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .top{position:sticky;top:0;z-index:5;margin:0 -14px 12px;padding:12px 14px;background:rgba(18,18,20,.5);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);border-bottom:1px solid var(--gline)}
+#mt{margin-left:auto;align-self:center;padding:6px 10px;font-size:14px}
 #cv{transition:opacity 1s}
-body{font-size:17px}
-button,input,select{min-height:46px}
-.row.big>button{flex:1 1 0;min-height:52px;font-size:17px}
-.row.big>#mn{flex:0 0 auto}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
-.bch{flex:0 0 auto;border-radius:20px;padding:8px 14px;min-height:40px}
-.bch.on{background:var(--ac);border-color:var(--ac);color:#fff}
-.chip{min-height:38px}
-.use{min-height:40px}
-.chk{display:flex;align-items:center;gap:8px;margin:10px 0 0}
-.chk input{width:auto;min-height:0}
-.mi{width:100%;margin-bottom:8px;text-align:left}
-.steps{padding:16px;border:1px solid var(--gline);border-radius:10px;background:var(--glass)}
-.steps ol{margin:10px 0 0;padding-left:22px;line-height:1.9}
 </style></head><body>
 
 <canvas id="cv"></canvas>
@@ -107,7 +80,6 @@ button,input,select{min-height:46px}
 <div id="lg">
 <h1 class="brand">Datrox <em>code</em></h1><div class="sub">Запчасти</div>
 <label>Пароль</label><input id="pw" type="password" autocomplete="current-password" autofocus>
-<label class="chk"><input id="sp" type="checkbox"> Показать пароль</label>
 <div id="su" class="hide">
 <label>Повторите пароль</label><input id="pw2" type="password">
 <label>Токен GitHub (нужен один раз)</label><input id="tk" type="password" autocomplete="off">
@@ -117,10 +89,9 @@ button,input,select{min-height:46px}
 </div>
 
 <div id="app" class="hide">
-<div class="top"><b>Datrox <i>code</i></b><span class="mut">Мастерская · склад деталей</span></div>
-<input id="q" placeholder="Найти запчасть…" style="margin-bottom:10px"><input id="bx" type="hidden"><datalist id="bl"></datalist>
-<div id="bchips" class="chips"></div>
-<div class="row big"><button class="pr" id="add">Добавить запчасть</button><button id="nb">Создать коробку</button><button id="mn">Меню</button></div>
+<div class="top"><b>Datrox <i>code</i></b><span class="mut">Запчасти</span><button id="mt">Звук: вкл</button></div>
+<div class="row"><input id="q" placeholder="Поиск: название, модель, категория, заметка"><input id="bx" list="bl" placeholder="Коробка №" style="max-width:130px"><datalist id="bl"></datalist></div>
+<div class="row"><button class="pr" id="nb">Создать коробку</button><button id="add">Добавить запчасть</button><button id="hs">История</button><button id="xl">Excel</button><button id="tkn">Токен</button><button id="out">Выйти</button></div>
 <div class="mut"><span id="cnt"></span> · <span id="st"></span> <button id="pb" class="hide">Печать этикетки</button> <button id="eb" class="hide">Название</button></div><br>
 <div id="list"></div>
 </div>
@@ -130,13 +101,12 @@ button,input,select{min-height:46px}
 <label>Название</label><input id="f_name">
 <label>Категория</label><input id="f_cat" list="cats"><datalist id="cats"></datalist>
 <label>Совместимые модели</label><input id="f_models">
-<label>Количество</label><div class="row"><button id="qm">−</button><input id="f_qty" type="number" min="0" inputmode="numeric" style="text-align:center"><button id="qp">+</button></div>
+<label>Количество</label><input id="f_qty" type="number" min="0">
 <label>Заметка</label><input id="f_note">
 <div class="row" style="margin-top:14px"><button class="pr" id="sv">Сохранить</button><button id="del">Удалить</button><button id="cl">Отмена</button></div>
 </dialog>
 </div>
 
-<dialog id="mdlg"><b>Меню</b><div style="margin-top:10px"><button class="mi" id="hs">История расхода</button><button class="mi" id="xl">↓ Скачать Excel-файл</button><button class="mi" id="il">↑ Загрузить Excel-файл</button><input id="xfile" type="file" accept=".xlsx" class="hide"><button class="mi" id="tkn">Сменить токен GitHub</button><button class="mi" id="mt">Звук: вкл</button><button class="mi" id="out">Выйти</button><button class="mi" id="mcl">Закрыть</button></div></dialog>
 <dialog id="hdlg"><b>История расхода</b><div id="hl"></div><div class="row" style="margin-top:12px"><button id="hcl">Закрыть</button></div></dialog>
 <dialog id="bdlg"><b id="bt"></b>
 <label>Название коробки (необязательно)</label><input id="bn" maxlength="60" placeholder="Например: Дисплей переклейка">
@@ -151,6 +121,8 @@ button,input,select{min-height:46px}
 <div class="row np"><button class="pr" onclick="print()">Печать</button><button id="lc">Закрыть</button></div>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
 <script>
 const REPO='GamoreOne/Bithlam',FILE='parts.enc',ITER=600000,FIELDS=['box','name','cat','models','qty','note'];
 const $=s=>document.querySelector(s);
@@ -254,11 +226,9 @@ function render(){
   $('#cnt').textContent=`Найдено ${list.length} из ${db.parts.length}, коробок ${db.boxes.length}`+(db.boxes.includes(Number(bx))&&db.names[bx]?` · ${db.names[bx]}`:'');
   const nobox=!db.boxes.includes(Number(bx));$('#pb').classList.toggle('hide',nobox);$('#eb').classList.toggle('hide',nobox);
   $('#bl').innerHTML=db.boxes.map(n=>`<option value="${n}">${esc(db.names[n]||'')}</option>`).join('');
-  const chip=(b,t)=>`<button class="bch${String(b)===bx?' on':''}" data-b="${b}">${esc(t)}</button>`;
-  $('#bchips').innerHTML=chip('','Все')+db.boxes.slice().sort((a,b)=>a-b).map(n=>chip(n,'№ '+n+(db.names[n]?' '+db.names[n]:''))).join('');
   $('#cats').innerHTML=[...new Set(db.parts.map(p=>p.cat).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
   $('#list').innerHTML=list.map(p=>`<div class="card${p.qty>0?'':' out'}" data-id="${esc(p.id)}"><button class="box" data-box="${esc(p.box)}" title="Показать всю коробку">№ ${esc(p.box)}</button><div class="info"><b>${esc(p.name)}</b><div class="mut">${[db.names[p.box],p.cat,p.models].filter(Boolean).map(esc).join(' · ')}</div>${p.note?`<div class="mut">${esc(p.note)}</div>`:''}</div><div class="side"><div class="qty">${p.qty>0?esc(p.qty)+' шт':'<span class="tag">Закончилось</span>'}</div><button class="use pr" data-use="${esc(p.id)}"${p.qty>0?'':' disabled'}>Использовать</button></div></div>`).join('')
-    ||(db.boxes.length?'<p class="mut">Ничего не найдено. Измените запрос или нажмите «Добавить запчасть».</p>':'<div class="steps"><b>Начните с трёх шагов</b><ol><li>Нажмите «Создать коробку»</li><li>Распечатайте этикетку и наклейте её на коробку</li><li>Нажмите «Добавить запчасть» и выберите коробку</li></ol></div>');
+    ||'<p class="mut">Ничего не найдено. Измените запрос, создайте коробку или добавьте запчасть.</p>';
 }
 $('#q').oninput=render;$('#bx').oninput=render;
 $('#q').onkeydown=e=>{ /* сканер штрих-кода вводит номер и Enter */
@@ -275,9 +245,9 @@ $('#list').onclick=e=>{
 
 /* Этикетка коробки: номер и штрих-код Code 128, размер 58×40 мм (меняется в CSS: @page и .lab) */
 function label(n){
-  
+  if(!window.JsBarcode)return alert('Библиотека штрих-кодов не загрузилась. Проверьте интернет.');
   $('#ln').textContent='№ '+n;const nm=db.names[n]||'',t=$('#lt');t.textContent=nm;t.style.display=nm?'':'none';
-  const bc=bars(String(n));$('#bc').setAttribute('viewBox',`-10 0 ${bc.w+20} 1`);$('#bc').innerHTML=`<path d="${bc.d}"/>`;
+  JsBarcode('#bc',String(n),{format:'CODE128',width:3,height:70,displayValue:false,margin:0});
   $('#bc').setAttribute('preserveAspectRatio','none');
   $('#plab').classList.remove('hide');
   let fs=5;t.style.fontSize=fs+'mm';while(t.scrollHeight>t.clientHeight+1&&fs>2.5){fs-=.25;t.style.fontSize=fs+'mm'}
@@ -314,7 +284,7 @@ function openEd(p){
   $('#f_box').innerHTML=db.boxes.slice().sort((a,b)=>a-b).map(n=>`<option value="${n}">${n}${db.names[n]?' — '+esc(db.names[n]):''}</option>`).join('');
   FIELDS.forEach(k=>$('#f_'+k).value=cur[k]??(k==='qty'?1:''));
   if(!$('#f_box').value)$('#f_box').selectedIndex=0;
-  $('#del').classList.toggle('hide',!p);$('#dlg').showModal();if(!p)$('#f_name').focus();
+  $('#del').classList.toggle('hide',!p);$('#dlg').showModal();
 }
 $('#add').onclick=()=>openEd();
 $('#cl').onclick=()=>$('#dlg').close();
@@ -329,57 +299,21 @@ $('#del').onclick=()=>{
   const id=cur.id;$('#dlg').close();mutate(d=>{d.parts=d.parts.filter(x=>x.id!==id)});
 };
 
-/* Лобби-мастерская: детали плывут по платам, линза микроскопа увеличивает их */
+/* Анимированное лобби: светящиеся точки и линии */
 const cv=$('#cv'),cx=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let W,H,P=[],TR=[],raf,L={x:0,y:0,tx:0,ty:0,idle:0};
-const rnd=(a,b)=>a+Math.random()*(b-a);
-function sz(){
-  W=cv.width=innerWidth;H=cv.height=innerHeight;
-  P=Array.from({length:Math.max(10,Math.min(26,W*H/22000|0))},()=>({k:Math.random()*5|0,x:rnd(0,W),y:rnd(0,H),r:rnd(0,6.3),vr:rnd(-.003,.003),vx:rnd(-.05,.05),vy:rnd(-.05,.05),s:rnd(16,34)}));
-  TR=Array.from({length:7},()=>{let x=rnd(0,W),y=rnd(0,H);const a=[[x,y]];for(let i=0;i<4;i++){if(i%2)y+=rnd(-1,1)*H*.3;else x+=rnd(-1,1)*W*.3;a.push([x,y])}return{a,o:Math.random(),v:rnd(.00004,.00009)}});
-  L.x=L.tx=W/2;L.y=L.ty=H/2;
-}
-function part(k,s){
-  cx.beginPath();
-  if(k===0){cx.rect(-s,-s*.7,s*2,s*1.4);for(let i=-2;i<=2;i++){cx.moveTo(i*s*.35,-s*.7);cx.lineTo(i*s*.35,-s*.95);cx.moveTo(i*s*.35,s*.7);cx.lineTo(i*s*.35,s*.95)}cx.moveTo(-s*.6,-s*.5);cx.arc(-s*.7,-s*.5,s*.1,0,7)}
-  else if(k===1){cx.rect(-s*.6,-s*.18,s*1.2,s*.36);cx.moveTo(-s,0);cx.lineTo(-s*.6,0);cx.moveTo(s*.6,0);cx.lineTo(s,0)}
-  else if(k===2){cx.rect(-s*.35,-s*.6,s*.7,s*1.2);cx.moveTo(-s*.35,-s*.3);cx.lineTo(s*.35,-s*.3)}
-  else if(k===3){for(let i=0;i<16;i++){const a=i*Math.PI/8,r=i%2?s*.6:s*.8;cx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}cx.closePath();cx.moveTo(s*.2,0);cx.arc(0,0,s*.2,0,7)}
-  else{cx.arc(0,0,s*.4,0,7);cx.moveTo(-s*.28,0);cx.lineTo(s*.28,0);cx.moveTo(0,-s*.28);cx.lineTo(0,s*.28)}
-  cx.stroke();
-}
-function scene(col,lw){
-  cx.strokeStyle=col;cx.lineWidth=lw;cx.lineJoin='round';
-  for(const t of TR){cx.beginPath();t.a.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.stroke()}
-  for(const p of P){cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);part(p.k,p.s);cx.restore()}
-}
-function draw(now){
-  cx.clearRect(0,0,W,H);
-  if(!still){
-    for(const p of P){p.x=(p.x+p.vx+W)%W;p.y=(p.y+p.vy+H)%H;p.r+=p.vr}
-    if(performance.now()-L.idle>2500){L.tx=W/2+Math.cos(now*.0004)*W*.32;L.ty=H/2+Math.sin(now*.0006)*H*.26}
-    L.x+=(L.tx-L.x)*.06;L.y+=(L.ty-L.y)*.06;
+let W,H,pts=[],raf;
+function sz(){W=cv.width=innerWidth;H=cv.height=innerHeight;pts=Array.from({length:Math.min(70,W*H/14000|0)},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4}))}
+function draw(){
+  cx.clearRect(0,0,W,H);cx.fillStyle='#e5484d';cx.shadowColor='#e5484d';cx.shadowBlur=10;
+  for(const p of pts){p.x=(p.x+p.vx+W)%W;p.y=(p.y+p.vy+H)%H;cx.beginPath();cx.arc(p.x,p.y,1.8,0,7);cx.fill()}
+  cx.shadowBlur=0;
+  for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
+    const d=Math.hypot(pts[i].x-pts[j].x,pts[i].y-pts[j].y);
+    if(d<130){cx.strokeStyle=`rgba(229,72,77,${.35*(1-d/130)})`;cx.beginPath();cx.moveTo(pts[i].x,pts[i].y);cx.lineTo(pts[j].x,pts[j].y);cx.stroke()}
   }
-  // Тонкая координатная сетка лабораторного стола
-  cx.save();cx.strokeStyle='rgba(160,178,168,.055)';cx.lineWidth=1;for(let x=0;x<W;x+=42){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}for(let y=0;y<H;y+=42){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}cx.restore();
-  scene('rgba(213,138,69,.24)',1);
-  cx.fillStyle='#ff6a70';
-  for(const t of TR){const n=t.a.length-1,u=((now||0)*t.v+t.o)%1*n,i=u|0,f=u-i,a=t.a[i],b=t.a[i+1];cx.beginPath();cx.arc(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,2.5,0,7);cx.fill()}
-  const R=Math.min(W,H)*.2,Z=2.2;
-  cx.save();cx.beginPath();cx.arc(L.x,L.y,R,0,7);cx.clip();
-  cx.fillStyle='#1a0b0d';cx.fillRect(L.x-R,L.y-R,R*2,R*2);
-  cx.translate(L.x,L.y);cx.scale(Z,Z);cx.translate(-L.x,-L.y);scene('rgba(255,120,126,.95)',1.6/Z);
-  cx.restore();
-  cx.strokeStyle='#d58a45';cx.lineWidth=3;cx.beginPath();cx.arc(L.x,L.y,R,0,7);cx.stroke();
-  cx.lineWidth=1;cx.beginPath();
-  for(let i=0;i<60;i++){const a=i*Math.PI/30,l=i%5?4:9;cx.moveTo(L.x+Math.cos(a)*(R-l),L.y+Math.sin(a)*(R-l));cx.lineTo(L.x+Math.cos(a)*R,L.y+Math.sin(a)*R)}
-  cx.moveTo(L.x-R*.35,L.y);cx.lineTo(L.x+R*.35,L.y);cx.moveTo(L.x,L.y-R*.35);cx.lineTo(L.x,L.y+R*.35);cx.stroke();
-  // Силуэт стойки микроскопа и металлического держателя линзы
-  cx.save();cx.translate(W*.82,H*.76);cx.strokeStyle='rgba(190,205,194,.18)';cx.lineWidth=5;cx.lineCap='round';cx.beginPath();cx.moveTo(-34,76);cx.lineTo(18,76);cx.lineTo(18,48);cx.quadraticCurveTo(18,5,-20,-8);cx.lineTo(-43,-28);cx.stroke();cx.lineWidth=9;cx.beginPath();cx.moveTo(-48,-34);cx.lineTo(-20,-62);cx.stroke();cx.lineWidth=3;cx.beginPath();cx.arc(-52,-38,10,0,7);cx.stroke();cx.restore();
   if(!still)raf=requestAnimationFrame(draw);
 }
-addEventListener('pointermove',e=>{L.tx=e.clientX;L.ty=e.clientY;L.idle=performance.now()});
-addEventListener('resize',()=>{sz();if(still)draw(0)});sz();draw(0);
+addEventListener('resize',()=>{sz();if(still)draw()});sz();draw();
 
 /* Использовать запчасть: списание 1 шт., запись в журнал, отмена. Правка применяется к свежим данным, поэтому два телефона не затирают друг друга. */
 let toastT;
@@ -438,117 +372,13 @@ $('#mt').onclick=()=>{mute=!mute;try{localStorage.setItem('mute',mute?'1':'0')}c
 document.addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.closest('.use,[data-undo],#go,#mt'))snd('click')});
 const sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){snd('pop');sm.call(this)};
 
-/* Штрих-код Code 128 (набор B) без библиотек */
-const C128='212222,222122,222221,121223,121322,131222,122213,122312,132212,221213,221312,231212,112232,122132,122231,113222,123122,123221,223211,221132,221231,213212,223112,312131,311222,321122,321221,312212,322112,322211,212123,212321,232121,111323,131123,131321,112313,132113,132311,211313,231113,231311,112133,112331,132131,113123,113321,133121,313121,211331,231131,213113,213311,213131,311123,311321,331121,312113,312311,332111,314111,221411,431111,111224,111422,121124,121421,141122,141221,112214,112412,122114,122411,142112,142211,241211,221114,413111,241112,134111,111242,121142,121241,114212,124112,124211,411212,421112,421211,212141,214121,412121,111143,111341,131141,114113,114311,411113,411311,113141,114131,311141,411131,211412,211214,211232,2331112'.split(',');
-function bars(txt){
-  const v=[104,...[...txt].map(c=>c.charCodeAt(0)-32)];
-  v.push(v.reduce((a,x,i)=>a+(i?x*i:x),0)%103,106);
-  let x=0,d='';
-  v.forEach(c=>{const p=C128[c];for(let i=0;i<p.length;i++){const w=+p[i];if(i%2===0)d+=`M${x} 0h${w}v1h-${w}z`;x+=w}});
-  return{d,w:x};
-}
-
-/* Excel (.xlsx) без библиотек: zip без сжатия + XML */
-const CT=new Uint32Array(256).map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
-const crc=u=>{let c=-1;for(const b of u)c=CT[(c^b)&255]^(c>>>8);return(c^-1)>>>0};
-function zip(files){
-  const out=[],cen=[];let off=0;
-  for(const[name,str]of files){
-    const nb=enc.encode(name),d=enc.encode(str),c=crc(d);
-    const h=new DataView(new ArrayBuffer(30));
-    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(12,0x21,true);
-    h.setUint32(14,c,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nb.length,true);
-    out.push(new Uint8Array(h.buffer),nb,d);
-    const e=new DataView(new ArrayBuffer(46));
-    e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint16(8,0x0800,true);e.setUint16(14,0x21,true);
-    e.setUint32(16,c,true);e.setUint32(20,d.length,true);e.setUint32(24,d.length,true);e.setUint16(28,nb.length,true);e.setUint32(42,off,true);
-    cen.push(new Uint8Array(e.buffer),nb);off+=30+nb.length+d.length;
-  }
-  const cs=cen.reduce((a,x)=>a+x.length,0),z=new DataView(new ArrayBuffer(22));
-  z.setUint32(0,0x06054b50,true);z.setUint16(8,files.length,true);z.setUint16(10,files.length,true);z.setUint32(12,cs,true);z.setUint32(16,off,true);
-  return new Blob([...out,...cen,new Uint8Array(z.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
-}
-const xe=v=>String(v??'').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
-const XH='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',NS='http://schemas.openxmlformats.org/';
-const sheetXml=rows=>XH+`<worksheet xmlns="${NS}spreadsheetml/2006/main"><sheetData>`+rows.map((r,i)=>`<row r="${i+1}">`+r.map((v,j)=>{const a=String.fromCharCode(65+j)+(i+1);return typeof v==='number'?`<c r="${a}"><v>${v}</v></c>`:`<c r="${a}" t="inlineStr"><is><t>${xe(v)}</t></is></c>`}).join('')+'</row>').join('')+'</sheetData></worksheet>';
-function xlsx(sh){
-  const R=NS+'officeDocument/2006/relationships';
-  return zip([
-    ['[Content_Types].xml',XH+'<Types xmlns="'+NS+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+sh.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')+'</Types>'],
-    ['_rels/.rels',XH+'<Relationships xmlns="'+NS+'package/2006/relationships"><Relationship Id="rId1" Type="'+R+'/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
-    ['xl/workbook.xml',XH+`<workbook xmlns="${NS}spreadsheetml/2006/main" xmlns:r="${R}"><sheets>`+sh.map((x,i)=>`<sheet name="${x[0]}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')+'</sheets></workbook>'],
-    ['xl/_rels/workbook.xml.rels',XH+'<Relationships xmlns="'+NS+'package/2006/relationships">'+sh.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${R}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')+'</Relationships>'],
-    ...sh.map((x,i)=>[`xl/worksheets/sheet${i+1}.xml`,sheetXml(x[1])])
-  ]);
-}
-function note(t){const e=$('#toast');e.textContent=t;e.classList.remove('hide');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.add('hide'),6000)}
-async function save(blob,name){
-  const f=new File([blob],name,{type:blob.type});
-  if(/iPhone|iPad|Android/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){
-    try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}
-  }
-  const u=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
-}
+/* Excel (запчасти и история, без токена) */
 $('#xl').onclick=()=>{
-  const P=[['Коробка','Название коробки','Название','Категория','Модели','Кол-во','Заметка'],...db.parts.map(p=>[p.box,db.names[p.box]||'',p.name,p.cat,p.models,Number(p.qty)||0,p.note])];
-  const Hs=[['Дата','Запчасть','Коробка','Название коробки','Осталось'],...db.log.slice().reverse().map(x=>[new Date(x.t).toLocaleString('ru'),x.name,x.box,db.names[x.box]||'',x.left])];
-  save(xlsx([['Запчасти',P],['История',Hs]]),'zapchasti_'+new Date().toISOString().slice(0,10)+'.xlsx');
-  note('Файл Excel готов. Если он не скачался, откройте сайт в Safari или Chrome, а не во встроенном браузере.');
+  if(!window.XLSX)return alert('Библиотека Excel не загрузилась. Проверьте интернет.');
+  const rows=db.parts.map(p=>({'Коробка':p.box,'Название коробки':db.names[p.box]||'','Название':p.name,'Категория':p.cat,'Модели':p.models,'Кол-во':p.qty,'Заметка':p.note}));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Запчасти');
+  const hist=db.log.slice().reverse().map(x=>({'Дата':new Date(x.t).toLocaleString('ru'),'Запчасть':x.name,'Коробка':x.box,'Название коробки':db.names[x.box]||'','Осталось':x.left}));
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(hist),'История');
+  XLSX.writeFile(wb,'zapchasti_'+new Date().toISOString().slice(0,10)+'.xlsx');
 };
-
-/* Импорт XLSX полностью в браузере: файл читается локально, никуда не отправляется. */
-$('#il').onclick=()=>$('#xfile').click();
-async function unzipXlsx(buf){
-  const v=new DataView(buf),u=new Uint8Array(buf),decx=new TextDecoder();let eocd=-1;
-  for(let i=u.length-22;i>=Math.max(0,u.length-65558);i--)if(v.getUint32(i,true)===0x06054b50){eocd=i;break}
-  if(eocd<0)throw Error('Файл не похож на Excel .xlsx');
-  const count=v.getUint16(eocd+10,true),start=v.getUint32(eocd+16,true),files={};let off=start;
-  for(let i=0;i<count;i++){
-    if(v.getUint32(off,true)!==0x02014b50)throw Error('Повреждена структура Excel');
-    const method=v.getUint16(off+10,true),csize=v.getUint32(off+20,true),nl=v.getUint16(off+28,true),el=v.getUint16(off+30,true),cl=v.getUint16(off+32,true),lo=v.getUint32(off+42,true);
-    const name=decx.decode(u.slice(off+46,off+46+nl));const lnl=v.getUint16(lo+26,true),lel=v.getUint16(lo+28,true),data=u.slice(lo+30+lnl+lel,lo+30+lnl+lel+csize);
-    let out=data;
-    if(method===8){if(!('DecompressionStream'in window))throw Error('На этом браузере нет поддержки чтения сжатого Excel. Открой файл в актуальном Safari.');const ds=new DecompressionStream('deflate-raw');out=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(ds)).arrayBuffer())}
-    else if(method!==0)throw Error('Неизвестный тип сжатия Excel');
-    files[name]=decx.decode(out);off+=46+nl+el+cl;
-  }
-  return files;
-}
-function xmlDoc(t){return new DOMParser().parseFromString(t,'application/xml')}
-function colNum(ref){let n=0;for(const c of ref.match(/^[A-Z]+/i)?.[0]||'A')n=n*26+c.toUpperCase().charCodeAt(0)-64;return n-1}
-function readSheet(xml,shared){const doc=xmlDoc(xml);return [...doc.getElementsByTagNameNS('*','row')].map(row=>{const a=[];for(const c of row.getElementsByTagNameNS('*','c')){const i=colNum(c.getAttribute('r'));let val='';const typ=c.getAttribute('t');if(typ==='s')val=shared[+(c.getElementsByTagNameNS('*','v')[0]?.textContent||0)]||'';else if(typ==='inlineStr')val=c.getElementsByTagNameNS('*','t')[0]?.textContent||'';else val=c.getElementsByTagNameNS('*','v')[0]?.textContent||'';a[i]=val}return a})}
-$('#xfile').onchange=async e=>{
-  const file=e.target.files[0];e.target.value='';if(!file)return;
-  try{
-    note('Читаю Excel локально…');const files=await unzipXlsx(await file.arrayBuffer());
-    const wb=xmlDoc(files['xl/workbook.xml']),rels=xmlDoc(files['xl/_rels/workbook.xml.rels']);
-    const sheets=[...wb.getElementsByTagNameNS('*','sheet')];let target=sheets.find(x=>x.getAttribute('name')==='Запчасти')||sheets[0];if(!target)throw Error('В книге нет листов');
-    const rid=target.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')||target.getAttribute('r:id');
-    const rel=[...rels.getElementsByTagNameNS('*','Relationship')].find(x=>x.getAttribute('Id')===rid);if(!rel)throw Error('Не найден лист с данными');
-    const path='xl/'+rel.getAttribute('Target').replace(/^\//,'').replace(/^xl\//,'');
-    const shared=files['xl/sharedStrings.xml']?[...xmlDoc(files['xl/sharedStrings.xml']).getElementsByTagNameNS('*','si')].map(si=>[...si.getElementsByTagNameNS('*','t')].map(t=>t.textContent).join('')):[];
-    const rows=readSheet(files[path],shared);if(rows.length<2)throw Error('На листе нет строк с запчастями');
-    const headers=rows[0].map(x=>String(x||'').trim().toLowerCase());const at=(...names)=>headers.findIndex(h=>names.includes(h));
-    const ix={box:at('коробка'),boxname:at('название коробки'),name:at('название'),cat:at('категория'),models:at('модели'),qty:at('кол-во','количество'),note:at('заметка')};
-    if(ix.box<0||ix.name<0)throw Error('Не найдены обязательные столбцы «Коробка» и «Название». Используй Excel-файл, скачанный из Datrox.');
-    const items=rows.slice(1).filter(r=>r[ix.name]&&r[ix.box]).map(r=>({box:Number(r[ix.box])||String(r[ix.box]),boxname:String(r[ix.boxname]||''),name:String(r[ix.name]),cat:String(r[ix.cat]||''),models:String(r[ix.models]||''),qty:Math.max(0,Number(r[ix.qty])||0),note:String(r[ix.note]||'')}));
-    if(!items.length)throw Error('Не найдено ни одной запчасти для импорта');
-    const replace=confirm(`Найдено запчастей: ${items.length}.
-ОК — добавить к текущей базе.
-Отмена — ничего не менять.`);if(!replace)return;
-    await mutate(d=>{for(const x of items){if(!d.boxes.includes(x.box))d.boxes.push(x.box);if(x.boxname)d.names[x.box]=x.boxname;d.parts.push({id:crypto.randomUUID(),box:x.box,name:x.name,cat:x.cat,models:x.models,qty:x.qty,note:x.note})}});
-    note(`Импортировано: ${items.length} запчастей. Файл обработан на устройстве.`);
-  }catch(err){note('Ошибка Excel: '+err.message)}
-};
-
-/* Интерфейс: меню, выбор коробки, количество кнопками, показать пароль */
-$('#mn').onclick=()=>$('#mdlg').showModal();
-$('#mcl').onclick=()=>$('#mdlg').close();
-$('#mdlg').onclick=e=>{if(e.target.closest('button'))$('#mdlg').close()};
-$('#bchips').onclick=e=>{const c=e.target.closest('.bch');if(c){$('#bx').value=c.dataset.b;render()}};
-$('#qm').onclick=()=>{const q=$('#f_qty');q.value=Math.max(0,(+q.value||0)-1)};
-$('#qp').onclick=()=>{const q=$('#f_qty');q.value=(+q.value||0)+1};
-$('#dlg').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('#sv').click()}};
-$('#sp').onchange=()=>['#pw','#pw2'].forEach(x=>$(x).type=$('#sp').checked?'text':'password');
 </script></body></html>
