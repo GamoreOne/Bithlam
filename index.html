@@ -3,51 +3,75 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Datrox code · Запчасти</title>
 <style>
-:root{--bg:#121214;--card:#1b1b1f;--line:#34343b;--tx:#ececf0;--mut:#9a9aa6;--ac:#e5484d}
+:root{
+  --bg:#08060c;
+  --card:#12101a;
+  --line:#2a2438;
+  --tx:#f2eef8;
+  --mut:#9a92b0;
+  --ac:#e5484d;
+  --ac2:#9b5de5;
+  --glow:#e5484d55;
+  --glow2:#9b5de555;
+  --glass:rgba(28,22,40,.48);
+  --gline:rgba(255,200,220,.12);
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
 input,button,select{font:inherit;color:inherit}
-input,select{width:100%;padding:11px 12px;background:var(--card);border:1px solid var(--line);border-radius:8px}
-input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
-button{cursor:pointer;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:8px}
-button.pr{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+input,select{width:100%;padding:11px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--ac2);outline-offset:1px}
+button{cursor:pointer;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;transition:transform .18s,box-shadow .25s,border-color .2s,background .2s}
+button:hover:not(:disabled){transform:translateY(-1px);border-color:var(--ac2)}
+button:active:not(:disabled){transform:translateY(0) scale(.98)}
+button.pr{background:linear-gradient(135deg,#e5484d,#9b5de5);border-color:transparent;color:#fff;font-weight:600;box-shadow:0 6px 22px var(--glow)}
+button.pr:hover:not(:disabled){box-shadow:0 8px 28px var(--glow2);filter:brightness(1.08)}
 .wrap{max-width:860px;margin:0 auto;padding:14px}
 .row{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
 .row>*{flex:1}.row>button{flex:0 0 auto}
 .mut{color:var(--mut);font-size:14px}
-.card{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
-.box{background:var(--ac);border:0;color:#fff;font-weight:700;min-width:68px;padding:10px 8px}
+.card{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 13px;margin-bottom:8px;cursor:pointer;transition:border-color .25s,transform .25s,box-shadow .3s}
+.card:hover{border-color:var(--ac2);transform:translateY(-2px);box-shadow:0 10px 28px #0008}
+.box{background:linear-gradient(145deg,#e5484d,#9b5de5);border:0;color:#fff;font-weight:700;min-width:68px;padding:10px 8px;border-radius:12px;box-shadow:0 4px 16px var(--glow)}
 .info{flex:1;min-width:0;overflow-wrap:anywhere}
 .qty{font-weight:700;white-space:nowrap}
-dialog{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:10px;width:min(480px,94vw);padding:16px}
+dialog{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:14px;width:min(480px,94vw);padding:16px}
 dialog::backdrop{background:#000b}
 dialog{max-height:88vh;overflow:auto}
 label{display:block;margin:10px 0 4px;color:var(--mut);font-size:14px}
 #err{color:var(--ac);min-height:22px;margin-top:8px}
 #st{cursor:pointer}
-body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(70% 45% at 50% 0,#3d1318 0,transparent 70%),var(--bg)}
-#cv{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
-#lg{min-height:90vh;max-width:420px;margin:0 auto;display:flex;flex-direction:column;justify-content:center}
-#lg input{background:#1b1b1fcc;backdrop-filter:blur(6px)}
-.brand{margin:0;font:800 clamp(40px,12vw,64px)/1 system-ui,sans-serif;text-shadow:0 0 30px #e5484d88}
-.brand em,.top i{font-style:normal;color:var(--ac)}
-.sub{margin:8px 0 22px;font-size:18px;color:var(--mut);letter-spacing:.3em}
-.top{display:flex;align-items:baseline;gap:12px;margin:2px 0 14px}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:
+  radial-gradient(55% 42% at 50% 0,#3a1020 0,transparent 72%),
+  radial-gradient(40% 35% at 90% 85%,#2a1040 0,transparent 75%),
+  radial-gradient(30% 30% at 10% 70%,#1a0820 0,transparent 60%),
+  var(--bg);
+  animation:bgPulse 12s ease-in-out infinite alternate}
+@keyframes bgPulse{0%{filter:hue-rotate(0deg) brightness(1)}100%{filter:hue-rotate(12deg) brightness(1.08)}}
+#cv{position:fixed;inset:0;width:100%;height:100%;z-index:-1;opacity:.9;transition:opacity 1s}
+#lg{min-height:90vh;max-width:420px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;position:relative;animation:fadeIn .8s ease-out}
+#lg input{background:#1a1220cc;backdrop-filter:blur(8px)}
+.brand{margin:0;font:800 clamp(40px,12vw,64px)/1 system-ui,sans-serif;letter-spacing:-.055em;text-shadow:0 0 40px var(--glow),0 0 80px var(--glow2);animation:brandGlow 3s ease-in-out infinite alternate}
+.brand em,.top i{font-style:normal;background:linear-gradient(135deg,#e5484d,#c77dff);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes brandGlow{0%{text-shadow:0 0 30px var(--glow)}100%{text-shadow:0 0 50px var(--glow2),0 0 90px var(--glow)}}
+.sub{margin:8px 0 22px;font-size:15px;color:var(--mut);letter-spacing:.28em;text-transform:uppercase}
+#lg:after{content:'LAB  /  COMPONENTS  /  PRECISION';display:block;margin-top:34px;color:#7a6e90;font:600 10px/1.4 ui-monospace,monospace;letter-spacing:.22em;opacity:.8}
+.top{display:flex;align-items:baseline;gap:12px;margin:2px 0 14px;position:sticky;top:0;z-index:5;margin:0 -14px 12px;padding:12px 14px;background:rgba(10,8,16,.55);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);border-bottom:1px solid var(--gline)}
 .top b{font:800 22px/1 system-ui,sans-serif}
-.box{background:linear-gradient(135deg,#ff5a5f,#a1252b);box-shadow:0 4px 14px #e5484d44}
-button.pr{box-shadow:0 4px 18px #e5484d44}
 button:disabled{opacity:.4;cursor:default}
-.card{transition:border-color .2s}.card:hover{border-color:var(--ac)}
 .card.out{opacity:.55}
 .side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-.use{padding:7px 12px;font-size:14px}
+.use{padding:7px 12px;font-size:14px;min-height:40px}
 .tag{color:var(--ac);font-weight:700}
-#app{animation:fade .5s ease-out}
-dialog[open]{animation:pop .2s ease-out}
-@keyframes fade{from{opacity:0;transform:translateY(8px)}}
-@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.97)}}
-@media (prefers-reduced-motion:reduce){#app,dialog[open]{animation:none}}
-#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--ac);border-radius:10px;padding:10px 14px;z-index:20;box-shadow:0 8px 30px #000a}
+#app{animation:fade .55s ease-out}
+dialog[open]{animation:pop .22s ease-out}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(16px)}}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.96)}}
+@keyframes cardIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.card{animation:cardIn .35s ease-out both}
+@media (prefers-reduced-motion:reduce){#app,dialog[open],.card,body::before,.brand{animation:none}}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--ac2);border-radius:12px;padding:10px 14px;z-index:20;box-shadow:0 8px 30px #000a;animation:pop .25s ease-out}
 .hrow{display:flex;gap:10px;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}
 .hide{display:none!important}
 #plab{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:9}
@@ -55,7 +79,7 @@ dialog[open]{animation:pop .2s ease-out}
 .lab b{font:800 11mm/1 Arial,sans-serif}
 .lab svg{width:52mm;height:13mm}
 #lt{width:100%;max-height:10mm;overflow:hidden;text-align:center;font:700 5mm/1.1 Arial,sans-serif;overflow-wrap:anywhere}
-.chip{padding:6px 12px;border-radius:16px;font-size:14px}
+.chip{padding:6px 12px;border-radius:16px;font-size:14px;min-height:38px}
 @media screen{.lab{zoom:1.5}}
 @media print{
   @page{size:58mm 40mm;margin:0}
@@ -64,15 +88,26 @@ dialog[open]{animation:pop .2s ease-out}
   #plab{position:static;display:block!important;background:#fff}
   .np{display:none!important}
 }
-/* Матовое стекло как в macOS */
-:root{--glass:rgba(44,44,52,.42);--gline:rgba(255,255,255,.14)}
+/* Матовое стекло */
 .card,input,select,button,dialog,#toast{background:var(--glass);border-color:var(--gline);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)}
-dialog,#toast{background:rgba(28,28,34,.62)}
-.card,dialog,#toast{box-shadow:0 8px 32px #0006,inset 0 1px 0 rgba(255,255,255,.08)}
-dialog::backdrop{background:#0008;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.top{position:sticky;top:0;z-index:5;margin:0 -14px 12px;padding:12px 14px;background:rgba(18,18,20,.5);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);border-bottom:1px solid var(--gline)}
-#mt{margin-left:auto;align-self:center;padding:6px 10px;font-size:14px}
-#cv{transition:opacity 1s}
+dialog,#toast{background:rgba(18,12,28,.72)}
+.card,dialog,#toast{box-shadow:0 8px 32px #0007,inset 0 1px 0 rgba(255,255,255,.06)}
+dialog::backdrop{background:#0009;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+body{font-size:17px}
+button,input,select{min-height:46px}
+.row.big>button{flex:1 1 0;min-height:52px;font-size:16px}
+.row.big>#mn{flex:0 0 auto}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.bch{flex:0 0 auto;border-radius:20px;padding:8px 14px;min-height:40px;transition:background .2s,transform .15s}
+.bch:hover{transform:scale(1.04)}
+.bch.on{background:linear-gradient(135deg,#e5484d,#9b5de5);border-color:transparent;color:#fff;box-shadow:0 4px 14px var(--glow)}
+.chk{display:flex;align-items:center;gap:8px;margin:10px 0 0}
+.chk input{width:auto;min-height:0}
+.mi{width:100%;margin-bottom:8px;text-align:left}
+.steps{padding:16px;border:1px solid var(--gline);border-radius:12px;background:var(--glass)}
+.steps ol{margin:10px 0 0;padding-left:22px;line-height:1.9}
+#xlmain{background:linear-gradient(135deg,rgba(229,72,77,.25),rgba(155,93,229,.25));border-color:var(--ac2)}
+@media(max-width:520px){.wrap{padding:12px}.row.big{gap:7px}.row.big>button{font-size:13px;padding:10px 6px}.card{gap:9px}.side{gap:4px}.use{padding:7px 9px}}
 </style></head><body>
 
 <canvas id="cv"></canvas>
@@ -80,6 +115,7 @@ dialog::backdrop{background:#0008;-webkit-backdrop-filter:blur(6px);backdrop-fil
 <div id="lg">
 <h1 class="brand">Datrox <em>code</em></h1><div class="sub">Запчасти</div>
 <label>Пароль</label><input id="pw" type="password" autocomplete="current-password" autofocus>
+<label class="chk"><input id="sp" type="checkbox"> Показать пароль</label>
 <div id="su" class="hide">
 <label>Повторите пароль</label><input id="pw2" type="password">
 <label>Токен GitHub (нужен один раз)</label><input id="tk" type="password" autocomplete="off">
@@ -89,9 +125,15 @@ dialog::backdrop{background:#0008;-webkit-backdrop-filter:blur(6px);backdrop-fil
 </div>
 
 <div id="app" class="hide">
-<div class="top"><b>Datrox <i>code</i></b><span class="mut">Запчасти</span><button id="mt">Звук: вкл</button></div>
-<div class="row"><input id="q" placeholder="Поиск: название, модель, категория, заметка"><input id="bx" list="bl" placeholder="Коробка №" style="max-width:130px"><datalist id="bl"></datalist></div>
-<div class="row"><button class="pr" id="nb">Создать коробку</button><button id="add">Добавить запчасть</button><button id="hs">История</button><button id="xl">Excel</button><button id="tkn">Токен</button><button id="out">Выйти</button></div>
+<div class="top"><b>Datrox <i>code</i></b><span class="mut">Мастерская · склад деталей</span></div>
+<input id="q" placeholder="Найти запчасть…" style="margin-bottom:10px"><input id="bx" type="hidden"><datalist id="bl"></datalist>
+<div id="bchips" class="chips"></div>
+<div class="row big">
+  <button class="pr" id="add">Добавить запчасть</button>
+  <button id="nb">Создать коробку</button>
+  <button id="xlmain">Excel</button>
+  <button id="mn">Меню</button>
+</div>
 <div class="mut"><span id="cnt"></span> · <span id="st"></span> <button id="pb" class="hide">Печать этикетки</button> <button id="eb" class="hide">Название</button></div><br>
 <div id="list"></div>
 </div>
@@ -101,12 +143,13 @@ dialog::backdrop{background:#0008;-webkit-backdrop-filter:blur(6px);backdrop-fil
 <label>Название</label><input id="f_name">
 <label>Категория</label><input id="f_cat" list="cats"><datalist id="cats"></datalist>
 <label>Совместимые модели</label><input id="f_models">
-<label>Количество</label><input id="f_qty" type="number" min="0">
+<label>Количество</label><div class="row"><button id="qm">−</button><input id="f_qty" type="number" min="0" inputmode="numeric" style="text-align:center"><button id="qp">+</button></div>
 <label>Заметка</label><input id="f_note">
 <div class="row" style="margin-top:14px"><button class="pr" id="sv">Сохранить</button><button id="del">Удалить</button><button id="cl">Отмена</button></div>
 </dialog>
 </div>
 
+<dialog id="mdlg"><b>Меню</b><div style="margin-top:10px"><button class="mi" id="hs">История расхода</button><button class="mi" id="xl">↓ Скачать Excel-файл</button><button class="mi" id="il">↑ Загрузить Excel-файл</button><input id="xfile" type="file" accept=".xlsx" class="hide"><button class="mi" id="tkn">Сменить токен GitHub</button><button class="mi" id="mt">Звук: вкл</button><button class="mi" id="out">Выйти</button><button class="mi" id="mcl">Закрыть</button></div></dialog>
 <dialog id="hdlg"><b>История расхода</b><div id="hl"></div><div class="row" style="margin-top:12px"><button id="hcl">Закрыть</button></div></dialog>
 <dialog id="bdlg"><b id="bt"></b>
 <label>Название коробки (необязательно)</label><input id="bn" maxlength="60" placeholder="Например: Дисплей переклейка">
@@ -121,8 +164,6 @@ dialog::backdrop{background:#0008;-webkit-backdrop-filter:blur(6px);backdrop-fil
 <div class="row np"><button class="pr" onclick="print()">Печать</button><button id="lc">Закрыть</button></div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
 <script>
 const REPO='GamoreOne/Bithlam',FILE='parts.enc',ITER=600000,FIELDS=['box','name','cat','models','qty','note'];
 const $=s=>document.querySelector(s);
@@ -150,7 +191,7 @@ async function unseal(b){
   return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},key,b.slice(28))));
 }
 
-/* GitHub API: чтение без токена (репозиторий публичный), запись с токеном из базы */
+/* GitHub API */
 const api=(p,o={})=>fetch(`https://api.github.com/repos/${REPO}/${p}`,{...o,cache:'no-store',headers:{Accept:'application/vnd.github+json',...(db.token&&{Authorization:'Bearer '+db.token})}});
 async function pull(){
   const r=await api(`contents/${FILE}?t=${Date.now()}`);
@@ -172,7 +213,6 @@ async function push(){
   sha=(await r.json()).content.sha;return true;
 }
 
-/* Любое изменение сразу шифруется и коммитится. При конфликте версий база перечитывается, правка применяется заново. */
 function mutate(fn){
   fn(db);render();
   saving=saving.then(async()=>{
@@ -190,11 +230,12 @@ function mutate(fn){
 $('#st').onclick=()=>{if($('#st').dataset.e)mutate(()=>{})};
 $('#tkn').onclick=()=>{const t=(prompt('Новый токен GitHub')||'').trim();if(t)mutate(d=>{d.token=t})};
 
-/* Вход */
-$('#pw').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
-$('#go').onclick=async()=>{
-  const pw=$('#pw').value;if(!pw)return err('Введите пароль');
-  const setup=!$('#su').classList.contains('hide');
+/* ===== Сессия: пароль в sessionStorage (живёт до закрытия вкладки/браузера) ===== */
+function saveSession(pw){try{sessionStorage.setItem('dx_sess',pw)}catch{}}
+function clearSession(){try{sessionStorage.removeItem('dx_sess')}catch{}}
+function getSession(){try{return sessionStorage.getItem('dx_sess')||''}catch{return ''}}
+
+async function doLogin(pw,setup){
   db={parts:[],boxes:[],names:{}};err('Проверяю…');
   try{
     const b=await pull();
@@ -212,26 +253,45 @@ $('#go').onclick=async()=>{
       if(!await push())throw Error('не удалось создать базу');
     }
     norm(db);
+    saveSession(pw);
     ['#pw','#pw2','#tk'].forEach(s=>$(s).value='');
-    cv.style.opacity=.4;snd('hero');$('#lg').classList.add('hide');$('#app').classList.remove('hide');setSt('');render();
+    cv.style.opacity=.35;snd('hero');$('#lg').classList.add('hide');$('#app').classList.remove('hide');setSt('');render();
   }catch(e){err(e.message)}
+}
+
+/* Вход */
+$('#pw').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
+$('#go').onclick=async()=>{
+  const pw=$('#pw').value;if(!pw)return err('Введите пароль');
+  const setup=!$('#su').classList.contains('hide');
+  await doLogin(pw,setup);
 };
-$('#out').onclick=()=>location.reload();
+$('#out').onclick=()=>{clearSession();location.reload()};
+
+/* Авто-вход по сессии */
+(async()=>{
+  const spw=getSession();
+  if(spw){
+    $('#pw').value=spw;
+    err('Восстанавливаю сессию…');
+    await doLogin(spw,false);
+  }
+})();
 
 /* Список, поиск, коробки */
 function render(){
   const w=$('#q').value.toLowerCase().split(/\s+/).filter(Boolean),bx=$('#bx').value.trim().toLowerCase();
   const list=db.parts.filter(p=>(!bx||String(p.box).toLowerCase()===bx)&&w.every(x=>[p.box,db.names[p.box],p.name,p.cat,p.models,p.note].join(' ').toLowerCase().includes(x)))
     .sort((a,b)=>String(a.box).localeCompare(String(b.box),'ru',{numeric:true})||a.name.localeCompare(b.name,'ru'));
-  $('#cnt').textContent=`Найдено ${list.length} из ${db.parts.length}, коробок ${db.boxes.length}`+(db.boxes.includes(Number(bx))&&db.names[bx]?` · ${db.names[bx]}`:'');
-  const nobox=!db.boxes.includes(Number(bx));$('#pb').classList.toggle('hide',nobox);$('#eb').classList.toggle('hide',nobox);
-  $('#bl').innerHTML=db.boxes.map(n=>`<option value="${n}">${esc(db.names[n]||'')}</option>`).join('');
-  $('#cats').innerHTML=[...new Set(db.parts.map(p=>p.cat).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
-  $('#list').innerHTML=list.map(p=>`<div class="card${p.qty>0?'':' out'}" data-id="${esc(p.id)}"><button class="box" data-box="${esc(p.box)}" title="Показать всю коробку">№ ${esc(p.box)}</button><div class="info"><b>${esc(p.name)}</b><div class="mut">${[db.names[p.box],p.cat,p.models].filter(Boolean).map(esc).join(' · ')}</div>${p.note?`<div class="mut">${esc(p.note)}</div>`:''}</div><div class="side"><div class="qty">${p.qty>0?esc(p.qty)+' шт':'<span class="tag">Закончилось</span>'}</div><button class="use pr" data-use="${esc(p.id)}"${p.qty>0?'':' disabled'}>Использовать</button></div></div>`).join('')
-    ||'<p class="mut">Ничего не найдено. Измените запрос, создайте коробку или добавьте запчасть.</p>';
+  $('#cnt').textContent=list.length+' / '+db.parts.length+' запчастей';
+  const boxes=db.boxes.slice().sort((a,b)=>a-b);
+  $('#bchips').innerHTML=boxes.map(n=>`<button class="bch${String(n)===bx?' on':''}" data-b="${n}">№ ${n}${db.names[n]?' · '+esc(db.names[n]):''}</button>`).join('');
+  $('#pb').classList.toggle('hide',!bx);$('#eb').classList.toggle('hide',!bx);
+  $('#list').innerHTML=list.map((p,i)=>`<div class="card${p.qty<1?' out':''}" data-id="${esc(p.id)}" style="animation-delay:${Math.min(i*30,300)}ms"><div class="box" data-box="${esc(p.box)}">№ ${esc(p.box)}</div><div class="info"><b>${esc(p.name)}</b>${p.cat?' · '+esc(p.cat):''}<div class="mut">${esc(p.models||'')}${p.note?' · '+esc(p.note):''}${db.names[p.box]?' · '+esc(db.names[p.box]):''}</div></div><div class="side"><div class="qty">${p.qty>0?esc(p.qty)+' шт':'<span class="tag">Закончилось</span>'}</div><button class="use pr" data-use="${esc(p.id)}"${p.qty>0?'':' disabled'}>Использовать</button></div></div>`).join('')
+    ||(db.boxes.length?'<p class="mut">Ничего не найдено. Измените запрос или нажмите «Добавить запчасть».</p>':'<div class="steps"><b>Начните с трёх шагов</b><ol><li>Нажмите «Создать коробку»</li><li>Распечатайте этикетку и наклейте её на коробку</li><li>Нажмите «Добавить запчасть» и выберите коробку</li></ol></div>');
 }
 $('#q').oninput=render;$('#bx').oninput=render;
-$('#q').onkeydown=e=>{ /* сканер штрих-кода вводит номер и Enter */
+$('#q').onkeydown=e=>{
   const v=$('#q').value.trim();
   if(e.key==='Enter'&&/^\d+$/.test(v)&&db.boxes.includes(Number(v))){$('#bx').value=v;$('#q').value='';render()}
 };
@@ -243,18 +303,16 @@ $('#list').onclick=e=>{
   if(c)openEd(db.parts.find(p=>p.id===c.dataset.id));
 };
 
-/* Этикетка коробки: номер и штрих-код Code 128, размер 58×40 мм (меняется в CSS: @page и .lab) */
+/* Этикетка */
 function label(n){
-  if(!window.JsBarcode)return alert('Библиотека штрих-кодов не загрузилась. Проверьте интернет.');
   $('#ln').textContent='№ '+n;const nm=db.names[n]||'',t=$('#lt');t.textContent=nm;t.style.display=nm?'':'none';
-  JsBarcode('#bc',String(n),{format:'CODE128',width:3,height:70,displayValue:false,margin:0});
+  const bc=bars(String(n));$('#bc').setAttribute('viewBox',`-10 0 ${bc.w+20} 1`);$('#bc').innerHTML=`<path d="${bc.d}"/>`;
   $('#bc').setAttribute('preserveAspectRatio','none');
   $('#plab').classList.remove('hide');
   let fs=5;t.style.fontSize=fs+'mm';while(t.scrollHeight>t.clientHeight+1&&fs>2.5){fs-=.25;t.style.fontSize=fs+'mm'}
 }
 $('#lc').onclick=()=>$('#plab').classList.add('hide');
 $('#pb').onclick=()=>label(Number($('#bx').value));
-/* Быстрый набор: названия из созданных коробок (частые первыми) + стартовый список. Обновляется сам. */
 function quick(){
   const c={};Object.values(db.names).forEach(v=>{if(v)c[v]=(c[v]||0)+1});
   START.forEach(x=>{if(!Object.keys(c).some(k=>k.toLowerCase()===x.toLowerCase()))c[x]=0});
@@ -284,7 +342,7 @@ function openEd(p){
   $('#f_box').innerHTML=db.boxes.slice().sort((a,b)=>a-b).map(n=>`<option value="${n}">${n}${db.names[n]?' — '+esc(db.names[n]):''}</option>`).join('');
   FIELDS.forEach(k=>$('#f_'+k).value=cur[k]??(k==='qty'?1:''));
   if(!$('#f_box').value)$('#f_box').selectedIndex=0;
-  $('#del').classList.toggle('hide',!p);$('#dlg').showModal();
+  $('#del').classList.toggle('hide',!p);$('#dlg').showModal();if(!p)$('#f_name').focus();
 }
 $('#add').onclick=()=>openEd();
 $('#cl').onclick=()=>$('#dlg').close();
@@ -299,23 +357,114 @@ $('#del').onclick=()=>{
   const id=cur.id;$('#dlg').close();mutate(d=>{d.parts=d.parts.filter(x=>x.id!==id)});
 };
 
-/* Анимированное лобби: светящиеся точки и линии */
+/* ===== Canvas: микроскоп + радиодетали + максимум анимаций ===== */
 const cv=$('#cv'),cx=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let W,H,pts=[],raf;
-function sz(){W=cv.width=innerWidth;H=cv.height=innerHeight;pts=Array.from({length:Math.min(70,W*H/14000|0)},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4}))}
-function draw(){
-  cx.clearRect(0,0,W,H);cx.fillStyle='#e5484d';cx.shadowColor='#e5484d';cx.shadowBlur=10;
-  for(const p of pts){p.x=(p.x+p.vx+W)%W;p.y=(p.y+p.vy+H)%H;cx.beginPath();cx.arc(p.x,p.y,1.8,0,7);cx.fill()}
-  cx.shadowBlur=0;
-  for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
-    const d=Math.hypot(pts[i].x-pts[j].x,pts[i].y-pts[j].y);
-    if(d<130){cx.strokeStyle=`rgba(229,72,77,${.35*(1-d/130)})`;cx.beginPath();cx.moveTo(pts[i].x,pts[i].y);cx.lineTo(pts[j].x,pts[j].y);cx.stroke()}
+let W,H,P=[],TR=[],sparks=[],raf,L={x:0,y:0,tx:0,ty:0,idle:0};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function sz(){
+  W=cv.width=innerWidth;H=cv.height=innerHeight;
+  P=Array.from({length:Math.max(14,Math.min(36,W*H/16000|0))},()=>({
+    k:Math.random()*6|0,x:rnd(0,W),y:rnd(0,H),r:rnd(0,6.3),vr:rnd(-.004,.004),
+    vx:rnd(-.07,.07),vy:rnd(-.07,.07),s:rnd(14,38),pulse:Math.random()*Math.PI*2
+  }));
+  TR=Array.from({length:9},()=>{let x=rnd(0,W),y=rnd(0,H);const a=[[x,y]];for(let i=0;i<5;i++){if(i%2)y+=rnd(-1,1)*H*.28;else x+=rnd(-1,1)*W*.28;a.push([x,y])}return{a,o:Math.random(),v:rnd(.00005,.00012)}});
+  sparks=Array.from({length:40},()=>({x:rnd(0,W),y:rnd(0,H),vx:rnd(-.3,.3),vy:rnd(-.3,.3),life:rnd(0,1),s:rnd(1,2.5)}));
+  L.x=L.tx=W/2;L.y=L.ty=H/2;
+}
+function part(k,s){
+  cx.beginPath();
+  if(k===0){ /* DIP chip */
+    cx.rect(-s,-s*.7,s*2,s*1.4);
+    for(let i=-2;i<=2;i++){cx.moveTo(i*s*.35,-s*.7);cx.lineTo(i*s*.35,-s*.95);cx.moveTo(i*s*.35,s*.7);cx.lineTo(i*s*.35,s*.95)}
+    cx.moveTo(-s*.55,-s*.4);cx.arc(-s*.65,-s*.4,s*.12,0,7);
+  }else if(k===1){ /* resistor */
+    cx.rect(-s*.6,-s*.18,s*1.2,s*.36);cx.moveTo(-s,0);cx.lineTo(-s*.6,0);cx.moveTo(s*.6,0);cx.lineTo(s,0);
+    cx.moveTo(-s*.3,-s*.18);cx.lineTo(-s*.3,s*.18);cx.moveTo(s*.3,-s*.18);cx.lineTo(s*.3,s*.18);
+  }else if(k===2){ /* capacitor */
+    cx.rect(-s*.35,-s*.6,s*.7,s*1.2);cx.moveTo(-s*.35,-s*.25);cx.lineTo(s*.35,-s*.25);cx.moveTo(-s*.35,s*.25);cx.lineTo(s*.35,s*.25);
+  }else if(k===3){ /* gear / IC */
+    for(let i=0;i<16;i++){const a=i*Math.PI/8,r=i%2?s*.55:s*.8;cx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}
+    cx.closePath();cx.moveTo(s*.22,0);cx.arc(0,0,s*.22,0,7);
+  }else if(k===4){ /* LED */
+    cx.arc(0,0,s*.4,0,7);cx.moveTo(-s*.28,0);cx.lineTo(s*.28,0);cx.moveTo(0,-s*.28);cx.lineTo(0,s*.28);
+    cx.moveTo(s*.25,s*.25);cx.lineTo(s*.55,s*.55);cx.moveTo(s*.25,-s*.25);cx.lineTo(s*.55,-s*.55);
+  }else{ /* transistor */
+    cx.moveTo(0,-s*.7);cx.lineTo(s*.6,s*.5);cx.lineTo(-s*.6,s*.5);cx.closePath();
+    cx.moveTo(0,-s*.7);cx.lineTo(0,-s);cx.moveTo(-s*.35,s*.5);cx.lineTo(-s*.35,s*.85);cx.moveTo(s*.35,s*.5);cx.lineTo(s*.35,s*.85);
   }
+  cx.stroke();
+}
+function scene(col,lw){
+  cx.strokeStyle=col;cx.lineWidth=lw;cx.lineJoin='round';cx.lineCap='round';
+  for(const t of TR){cx.beginPath();t.a.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.stroke()}
+  for(const p of P){
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);
+    const sc=1+Math.sin((performance.now()*.002)+p.pulse)*.06;
+    cx.scale(sc,sc);part(p.k,p.s);cx.restore();
+  }
+}
+function draw(now){
+  cx.clearRect(0,0,W,H);
+  if(!still){
+    for(const p of P){p.x=(p.x+p.vx+W)%W;p.y=(p.y+p.vy+H)%H;p.r+=p.vr}
+    for(const s of sparks){s.x=(s.x+s.vx+W)%W;s.y=(s.y+s.vy+H)%H;s.life+=.008;if(s.life>1)s.life=0}
+    if(performance.now()-L.idle>2200){L.tx=W/2+Math.cos(now*.00035)*W*.34;L.ty=H/2+Math.sin(now*.0005)*H*.28}
+    L.x+=(L.tx-L.x)*.07;L.y+=(L.ty-L.y)*.07;
+  }
+  // сетка
+  cx.save();cx.strokeStyle='rgba(180,140,220,.04)';cx.lineWidth=1;
+  for(let x=0;x<W;x+=38){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}
+  for(let y=0;y<H;y+=38){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}
+  cx.restore();
+  // искры
+  for(const s of sparks){
+    const a=Math.sin(s.life*Math.PI)*.55;
+    cx.fillStyle=`rgba(229,72,77,${a*.5})`;
+    cx.beginPath();cx.arc(s.x,s.y,s.s,0,7);cx.fill();
+  }
+  scene('rgba(155,93,229,.22)',1);
+  // точки на трассах
+  cx.fillStyle='#e5484d';
+  for(const t of TR){
+    const n=t.a.length-1,u=((now||0)*t.v+t.o)%1*n,i=u|0,f=u-i,a=t.a[i],b=t.a[i+1]||t.a[0];
+    cx.beginPath();cx.arc(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,2.8,0,7);cx.fill();
+  }
+  // линза микроскопа
+  const R=Math.min(W,H)*.22,Z=2.35;
+  cx.save();cx.beginPath();cx.arc(L.x,L.y,R,0,7);cx.clip();
+  cx.fillStyle='#100814';cx.fillRect(L.x-R,L.y-R,R*2,R*2);
+  cx.translate(L.x,L.y);cx.scale(Z,Z);cx.translate(-L.x,-L.y);
+  scene('rgba(255,120,160,.92)',1.5/Z);
+  // сканирующие линии внутри линзы
+  cx.strokeStyle='rgba(155,93,229,.12)';cx.lineWidth=1/Z;
+  const scanY=((now*.04)%(R*2))-R;
+  for(let i=-3;i<=3;i++){cx.beginPath();cx.moveTo(L.x-R,L.y+scanY+i*12);cx.lineTo(L.x+R,L.y+scanY+i*12);cx.stroke()}
+  cx.restore();
+  // ободок линзы
+  const grad=cx.createRadialGradient(L.x,L.y,R*.7,L.x,L.y,R+6);
+  grad.addColorStop(0,'rgba(229,72,77,0)');grad.addColorStop(.7,'rgba(229,72,77,.4)');grad.addColorStop(1,'rgba(155,93,229,.7)');
+  cx.strokeStyle=grad;cx.lineWidth=4;cx.beginPath();cx.arc(L.x,L.y,R,0,7);cx.stroke();
+  // риски
+  cx.strokeStyle='rgba(255,200,220,.55)';cx.lineWidth=1.2;cx.beginPath();
+  for(let i=0;i<72;i++){const a=i*Math.PI/36,l=i%6?5:11;cx.moveTo(L.x+Math.cos(a)*(R-l),L.y+Math.sin(a)*(R-l));cx.lineTo(L.x+Math.cos(a)*R,L.y+Math.sin(a)*R)}
+  cx.moveTo(L.x-R*.38,L.y);cx.lineTo(L.x+R*.38,L.y);cx.moveTo(L.x,L.y-R*.38);cx.lineTo(L.x,L.y+R*.38);cx.stroke();
+  // крест прицела
+  cx.strokeStyle='rgba(229,72,77,.35)';cx.lineWidth=1;
+  cx.beginPath();cx.moveTo(L.x-8,L.y);cx.lineTo(L.x+8,L.y);cx.moveTo(L.x,L.y-8);cx.lineTo(L.x,L.y+8);cx.stroke();
+  // силуэт микроскопа
+  cx.save();cx.translate(W*.84,H*.78);cx.strokeStyle='rgba(180,140,220,.22)';cx.lineWidth=5;cx.lineCap='round';
+  cx.beginPath();cx.moveTo(-36,78);cx.lineTo(20,78);cx.lineTo(20,50);cx.quadraticCurveTo(20,6,-22,-6);cx.lineTo(-45,-28);cx.stroke();
+  cx.lineWidth=10;cx.beginPath();cx.moveTo(-50,-34);cx.lineTo(-22,-64);cx.stroke();
+  cx.lineWidth=3;cx.beginPath();cx.arc(-54,-38,11,0,7);cx.stroke();
+  // лёгкое свечение у основания
+  cx.fillStyle='rgba(155,93,229,.08)';cx.beginPath();cx.ellipse(0,80,50,12,0,0,7);cx.fill();
+  cx.restore();
   if(!still)raf=requestAnimationFrame(draw);
 }
-addEventListener('resize',()=>{sz();if(still)draw()});sz();draw();
+addEventListener('pointermove',e=>{L.tx=e.clientX;L.ty=e.clientY;L.idle=performance.now()});
+addEventListener('resize',()=>{sz();if(still)draw(0)});sz();draw(0);
 
-/* Использовать запчасть: списание 1 шт., запись в журнал, отмена. Правка применяется к свежим данным, поэтому два телефона не затирают друг друга. */
+/* Использовать запчасть */
 let toastT;
 function use(id){
   const p0=db.parts.find(x=>x.id===id);if(!p0||p0.qty<1)return;
@@ -336,7 +485,7 @@ $('#toast').onclick=e=>{
   });
 };
 
-/* История расхода (фильтры берутся из строки поиска и поля «Коробка №») */
+/* История */
 const fmt=t=>new Date(t).toLocaleString('ru',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 $('#hs').onclick=()=>{
   const w=$('#q').value.toLowerCase().split(/\s+/).filter(Boolean),bx=$('#bx').value.trim();
@@ -347,7 +496,7 @@ $('#hs').onclick=()=>{
 };
 $('#hcl').onclick=()=>$('#hdlg').close();
 
-/* Звуки в стиле macOS: короткие мягкие тона из Web Audio, файлов нет */
+/* Звуки */
 let AC,mute=false;try{mute=localStorage.getItem('mute')==='1'}catch{}
 const unlock=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume()}catch{}};
 addEventListener('pointerdown',unlock);addEventListener('keydown',unlock);
@@ -372,13 +521,128 @@ $('#mt').onclick=()=>{mute=!mute;try{localStorage.setItem('mute',mute?'1':'0')}c
 document.addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.closest('.use,[data-undo],#go,#mt'))snd('click')});
 const sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){snd('pop');sm.call(this)};
 
-/* Excel (запчасти и история, без токена) */
-$('#xl').onclick=()=>{
-  if(!window.XLSX)return alert('Библиотека Excel не загрузилась. Проверьте интернет.');
-  const rows=db.parts.map(p=>({'Коробка':p.box,'Название коробки':db.names[p.box]||'','Название':p.name,'Категория':p.cat,'Модели':p.models,'Кол-во':p.qty,'Заметка':p.note}));
-  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Запчасти');
-  const hist=db.log.slice().reverse().map(x=>({'Дата':new Date(x.t).toLocaleString('ru'),'Запчасть':x.name,'Коробка':x.box,'Название коробки':db.names[x.box]||'','Осталось':x.left}));
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(hist),'История');
-  XLSX.writeFile(wb,'zapchasti_'+new Date().toISOString().slice(0,10)+'.xlsx');
+/* Штрих-код Code 128 */
+const C128='212222,222122,222221,121223,121322,131222,122213,122312,132212,221213,221312,231212,112232,122132,122231,113222,123122,123221,223211,221132,221231,213212,223112,312131,311222,321122,321221,312212,322112,322211,212123,212321,232121,111323,131123,131321,112313,132113,132311,211313,231113,231311,112133,112331,132131,113123,113321,133121,313121,211331,231131,213113,213311,213131,311123,311321,331121,312113,312311,332111,314111,221411,431111,111224,111422,121124,121421,141122,141221,112214,112412,122114,122411,142112,142211,241211,221114,413111,241112,134111,111242,121142,121241,114212,124112,124211,411212,421112,421211,212141,214121,412121,111143,111341,131141,114113,114311,411113,411311,113141,114131,311141,411131,211412,211214,211232,2331112'.split(',');
+function bars(txt){
+  const v=[104,...[...txt].map(c=>c.charCodeAt(0)-32)];
+  v.push(v.reduce((a,x,i)=>a+(i?x*i:x),0)%103,106);
+  let x=0,d='';
+  v.forEach(c=>{const p=C128[c];for(let i=0;i<p.length;i++){const w=+p[i];if(i%2===0)d+=`M${x} 0h${w}v1h-${w}z`;x+=w}});
+  return{d,w:x};
+}
+
+/* Excel (.xlsx) без библиотек: zip без сжатия + XML */
+const CT=new Uint32Array(256).map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
+const crc32=u=>{let c=~0;for(let i=0;i<u.length;i++)c=CT[(c^u[i])&255]^(c>>>8);return ~c>>>0};
+const u16=n=>{const b=new Uint8Array(2);new DataView(b.buffer).setUint16(0,n,true);return b};
+const u32=n=>{const b=new Uint8Array(4);new DataView(b.buffer).setUint32(0,n,true);return b};
+const cat=(...a)=>{let n=0;a.forEach(x=>n+=x.length);const o=new Uint8Array(n);let p=0;a.forEach(x=>{o.set(x,p);p+=x.length});return o};
+const str=s=>new TextEncoder().encode(s);
+function zip(files){
+  const local=[],central=[],letOff=[];
+  let offset=0;
+  for(const [name,data] of files){
+    const n=str(name),crc=crc32(data),sz=data.length;
+    const lh=cat(u32(0x04034b50),u16(20),u16(0),u16(0),u16(0),u16(0),u32(crc),u32(sz),u32(sz),u16(n.length),u16(0),n,data);
+    local.push(lh);letOff.push(offset);offset+=lh.length;
+    central.push(cat(u32(0x02014b50),u16(20),u16(20),u16(0),u16(0),u16(0),u16(0),u32(crc),u32(sz),u32(sz),u16(n.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(letOff[letOff.length-1]),n));
+  }
+  const cd=cat(...central),cdOff=offset,eocd=cat(u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),u32(cd.length),u32(cdOff),u16(0));
+  return cat(...local,cd,eocd);
+}
+function sheetXml(rows){
+  let s='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>';
+  rows.forEach((r,i)=>{s+=`<row r="${i+1}">`;r.forEach((c,j)=>{const col=String.fromCharCode(65+j)+(i+1);const t=typeof c==='number'?`<c r="${col}"><v>${c}</v></c>`:`<c r="${col}" t="inlineStr"><is><t>${esc(String(c??''))}</t></is></c>`;s+=t});s+='</row>'});
+  return s+'</sheetData></worksheet>';
+}
+function xlsx(sh){
+  const files=[['[Content_Types].xml',str(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${sh.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`)],
+    ['_rels/.rels',str(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`)],
+    ['xl/workbook.xml',str(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sh.map((s,i)=>`<sheet name="${esc(s[0])}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`)],
+    ['xl/_rels/workbook.xml.rels',str(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sh.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}</Relationships>`)],
+  ];
+  sh.forEach((s,i)=>files.push([`xl/worksheets/sheet${i+1}.xml`,str(sheetXml(s[1]))]));
+  return zip(files);
+}
+function save(data,name){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2e3);
+}
+function note(t){const el=$('#toast');el.textContent=t;el.classList.remove('hide');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.add('hide'),4500)}
+function doExcel(){
+  const P=[['Коробка','Название коробки','Название','Категория','Модели','Кол-во','Заметка']].concat(db.parts.map(p=>[p.box,db.names[p.box]||'',p.name,p.cat||'',p.models||'',p.qty,p.note||'']));
+  const Hs=[['Дата','Запчасть','Коробка','Остаток']].concat(db.log.slice().reverse().map(l=>[new Date(l.t).toLocaleString('ru'),l.name,l.box,l.left]));
+  save(xlsx([['Запчасти',P],['История',Hs]]),'zapchasti_'+new Date().toISOString().slice(0,10)+'.xlsx');
+  note('Файл Excel готов. Если он не скачался, откройте сайт в Safari или Chrome, а не во встроенном браузере.');
+}
+$('#xl').onclick=doExcel;
+$('#xlmain').onclick=doExcel;
+
+/* Импорт Excel */
+async function unzipXlsx(buf){
+  const v=new DataView(buf),files={};let eocd=-1;
+  for(let i=buf.byteLength-22;i>=0;i--)if(v.getUint32(i,true)===0x06054b50){eocd=i;break}
+  if(eocd<0)throw Error('Файл не похож на Excel .xlsx');
+  const nFiles=v.getUint16(eocd+10,true),cdOff=v.getUint32(eocd+16,true);
+  let off=cdOff;
+  for(let i=0;i<nFiles;i++){
+    if(v.getUint32(off,true)!==0x02014b50)throw Error('Повреждена структура Excel');
+    const method=v.getUint16(off+10,true),csize=v.getUint32(off+20,true),usize=v.getUint32(off+24,true),nlen=v.getUint16(off+28,true),xlen=v.getUint16(off+30,true),clen=v.getUint16(off+32,true);
+    const name=dec.decode(new Uint8Array(buf,off+46,nlen)),lo=v.getUint32(off+42,true);
+    const dOff=lo+30+nlen+v.getUint16(lo+28,true);let data=new Uint8Array(buf,dOff,csize),out;
+    if(method===8){if(!('DecompressionStream'in window))throw Error('На этом браузере нет поддержки чтения сжатого Excel. Открой файл в актуальном Safari.');const ds=new DecompressionStream('deflate-raw');out=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(ds)).arrayBuffer())}
+    else if(method!==0)throw Error('Неизвестный тип сжатия Excel');
+    else out=data;
+    files[name]=out;off+=46+nlen+xlen+clen;
+  }
+  return files;
+}
+function xmlDoc(u){return new DOMParser().parseFromString(dec.decode(u),'application/xml')}
+function readSheet(u,shared){
+  const doc=xmlDoc(u),rows=[];
+  for(const row of doc.getElementsByTagNameNS('*','row')){
+    const cells=[];
+    for(const c of row.getElementsByTagNameNS('*','c')){
+      const t=c.getAttribute('t'),v=c.getElementsByTagNameNS('*','v')[0],is=c.getElementsByTagNameNS('*','t')[0];
+      let val='';
+      if(t==='s'&&v)val=shared[+v.textContent]||'';
+      else if(t==='inlineStr'&&is)val=is.textContent;
+      else if(v)val=v.textContent;
+      cells.push(val);
+    }
+    rows.push(cells);
+  }
+  return rows;
+}
+$('#il').onclick=()=>$('#xfile').click();
+$('#xfile').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  try{
+    note('Читаю Excel локально…');const files=await unzipXlsx(await file.arrayBuffer());
+    const rel=xmlDoc(files['xl/_rels/workbook.xml.rels']).querySelector('[Type$="/worksheet"]');
+    if(!rel)throw Error('Не найден лист с данными');
+    const path='xl/'+rel.getAttribute('Target').replace(/^\//,'').replace(/^xl\//,'');
+    const shared=files['xl/sharedStrings.xml']?[...xmlDoc(files['xl/sharedStrings.xml']).getElementsByTagNameNS('*','si')].map(si=>[...si.getElementsByTagNameNS('*','t')].map(t=>t.textContent).join('')):[];
+    const rows=readSheet(files[path],shared);if(rows.length<2)throw Error('На листе нет строк с запчастями');
+    const headers=rows[0].map(x=>String(x||'').trim().toLowerCase());const at=(...names)=>headers.findIndex(h=>names.includes(h));
+    const ix={box:at('коробка'),boxname:at('название коробки'),name:at('название'),cat:at('категория'),models:at('модели'),qty:at('кол-во','количество'),note:at('заметка')};
+    if(ix.box<0||ix.name<0)throw Error('Не найдены обязательные столбцы «Коробка» и «Название». Используй Excel-файл, скачанный из Datrox.');
+    const items=rows.slice(1).filter(r=>r[ix.name]&&r[ix.box]).map(r=>({box:Number(r[ix.box])||String(r[ix.box]),boxname:String(r[ix.boxname]||''),name:String(r[ix.name]),cat:String(r[ix.cat]||''),models:String(r[ix.models]||''),qty:Math.max(0,Number(r[ix.qty])||0),note:String(r[ix.note]||'')}));
+    if(!items.length)throw Error('Не найдено ни одной запчасти для импорта');
+    const replace=confirm(`Найдено запчастей: ${items.length}.
+ОК — добавить к текущей базе.
+Отмена — ничего не менять.`);if(!replace)return;
+    await mutate(d=>{for(const x of items){if(!d.boxes.includes(x.box))d.boxes.push(x.box);if(x.boxname)d.names[x.box]=x.boxname;d.parts.push({id:crypto.randomUUID(),box:x.box,name:x.name,cat:x.cat,models:x.models,qty:x.qty,note:x.note})}});
+    note(`Импортировано: ${items.length} запчастей. Файл обработан на устройстве.`);
+  }catch(err){note('Ошибка Excel: '+err.message)}
 };
+
+/* Интерфейс */
+$('#mn').onclick=()=>$('#mdlg').showModal();
+$('#mcl').onclick=()=>$('#mdlg').close();
+$('#mdlg').onclick=e=>{if(e.target.closest('button'))$('#mdlg').close()};
+$('#bchips').onclick=e=>{const c=e.target.closest('.bch');if(c){$('#bx').value=c.dataset.b;render()}};
+$('#qm').onclick=()=>{const q=$('#f_qty');q.value=Math.max(0,(+q.value||0)-1)};
+$('#qp').onclick=()=>{const q=$('#f_qty');q.value=(+q.value||0)+1};
+$('#dlg').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('#sv').click()}};
+$('#sp').onchange=()=>['#pw','#pw2'].forEach(x=>$(x).type=$('#sp').checked?'text':'password');
 </script></body></html>
