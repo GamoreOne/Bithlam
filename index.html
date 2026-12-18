@@ -4,18 +4,18 @@
 <title>Datrox code · Запчасти</title>
 <style>
 :root{
-  --bg:#05040a;
-  --card:#0e0c16;
-  --line:#2c2440;
-  --tx:#f4f0fa;
-  --mut:#8f87a8;
-  --ac:#ff3b5c;
-  --ac2:#a855f7;
-  --ac3:#6366f1;
-  --glow:rgba(255,59,92,.45);
-  --glow2:rgba(168,85,247,.4);
-  --glass:rgba(14,12,22,.55);
-  --gline:rgba(200,180,255,.1);
+  --bg:#070708;
+  --card:#121214;
+  --line:#2a2226;
+  --tx:#f5f0f1;
+  --mut:#9a8e92;
+  --ac:#e5484d;
+  --ac2:#ff6b6b;
+  --ac3:#a1252b;
+  --glow:rgba(229,72,77,.45);
+  --glow2:rgba(255,107,107,.3);
+  --glass:rgba(18,16,18,.55);
+  --gline:rgba(255,120,130,.12);
   --radius:16px;
 }
 *{box-sizing:border-box}
@@ -35,7 +35,7 @@ input,select{
 }
 input:focus-visible,button:focus-visible,select:focus-visible{
   outline:none;border-color:var(--ac2);
-  box-shadow:0 0 0 3px rgba(168,85,247,.25);
+  box-shadow:0 0 0 3px rgba(229,72,77,.3);
 }
 button{
   cursor:pointer;padding:11px 16px;
@@ -44,10 +44,10 @@ button{
   border-radius:var(--radius);
   transition:transform .15s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .2s,background .2s,filter .2s;
 }
-button:hover:not(:disabled){transform:translateY(-2px);border-color:rgba(168,85,247,.5)}
+button:hover:not(:disabled){transform:translateY(-2px);border-color:rgba(229,72,77,.5)}
 button:active:not(:disabled){transform:translateY(0) scale(.97)}
 button.pr{
-  background:linear-gradient(135deg,#ff3b5c 0%,#a855f7 55%,#6366f1 100%);
+  background:linear-gradient(135deg,#ff5a5f 0%,#e5484d 50%,#a1252b 100%);
   border:none;color:#fff;font-weight:650;
   box-shadow:0 8px 28px var(--glow),inset 0 1px 0 rgba(255,255,255,.2);
 }
@@ -71,13 +71,13 @@ button:disabled{opacity:.38;cursor:default;transform:none!important}
   animation:cardIn .4s cubic-bezier(.2,.8,.2,1) both;
 }
 .card:hover{
-  border-color:rgba(168,85,247,.45);
+  border-color:rgba(229,72,77,.45);
   transform:translateY(-3px);
-  box-shadow:0 16px 40px rgba(0,0,0,.45),0 0 0 1px rgba(168,85,247,.15);
+  box-shadow:0 16px 40px rgba(0,0,0,.45),0 0 0 1px rgba(229,72,77,.15);
 }
 .card.out{opacity:.5}
 .box{
-  background:linear-gradient(145deg,#ff3b5c,#a855f7);
+  background:linear-gradient(145deg,#ff5a5f,#a1252b);
   border:0;color:#fff;font-weight:750;
   min-width:70px;padding:12px 10px;border-radius:12px;
   box-shadow:0 6px 18px var(--glow);
@@ -107,12 +107,12 @@ label{display:block;margin:12px 0 5px;color:var(--mut);font-size:13px;font-weigh
 body::before{
   content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
   background:
-    radial-gradient(ellipse 80% 50% at 50% -10%,rgba(168,85,247,.18),transparent 55%),
-    radial-gradient(ellipse 50% 40% at 100% 100%,rgba(255,59,92,.12),transparent 50%),
-    radial-gradient(ellipse 40% 30% at 0% 80%,rgba(99,102,241,.1),transparent 45%),
+    radial-gradient(ellipse 80% 50% at 50% -10%,rgba(229,72,77,.16),transparent 55%),
+    radial-gradient(ellipse 50% 40% at 100% 100%,rgba(161,37,43,.12),transparent 50%),
+    radial-gradient(ellipse 40% 30% at 0% 80%,rgba(80,20,25,.1),transparent 45%),
     var(--bg);
 }
-#cv{display:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;z-index:-1;opacity:.85;pointer-events:none}
 /* login */
 #lg{
   min-height:92vh;max-width:400px;margin:0 auto;
@@ -123,12 +123,12 @@ body::before{
 .brand{
   margin:0;font:800 clamp(42px,11vw,68px)/.95 system-ui,sans-serif;
   letter-spacing:-.04em;
-  background:linear-gradient(135deg,#fff 20%,#ff8a9a 50%,#c084fc 80%);
+  background:linear-gradient(135deg,#fff 15%,#ff8a9a 55%,#e5484d 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 0 32px rgba(255,59,92,.35));
 }
-.brand em{font-style:normal;background:linear-gradient(135deg,#ff3b5c,#a855f7);-webkit-background-clip:text;background-clip:text;color:transparent}
-.top i{font-style:normal;background:linear-gradient(135deg,#ff3b5c,#a855f7);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand em{font-style:normal;background:linear-gradient(135deg,#ff6b6b,#e5484d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.top i{font-style:normal;background:linear-gradient(135deg,#ff6b6b,#e5484d);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{
   margin:10px 0 28px;font-size:12px;color:var(--mut);
   letter-spacing:.32em;text-transform:uppercase;font-weight:600;
@@ -160,7 +160,7 @@ body::before{
 #toast{
   position:fixed;left:50%;bottom:22px;transform:translateX(-50%);
   display:flex;gap:12px;align-items:center;
-  background:rgba(14,12,22,.9);border:1px solid rgba(168,85,247,.4);
+  background:rgba(14,12,22,.9);border:1px solid rgba(229,72,77,.4);
   border-radius:14px;padding:12px 16px;z-index:20;
   box-shadow:0 12px 40px rgba(0,0,0,.5);animation:pop .3s cubic-bezier(.2,.8,.2,1);
   backdrop-filter:blur(16px);
@@ -192,14 +192,14 @@ button,input,select{min-height:48px}
 }
 .bch:hover{transform:scale(1.05)}
 .bch.on{
-  background:linear-gradient(135deg,#ff3b5c,#a855f7);
+  background:linear-gradient(135deg,#ff5a5f,#a1252b);
   border:none;color:#fff;
   box-shadow:0 4px 16px var(--glow);
 }
 .chk{display:flex;align-items:center;gap:8px;margin:12px 0 0}
 .chk input{width:auto;min-height:0}
 .mi{width:100%;margin-bottom:8px;text-align:left;border-radius:12px}
-.mi.accent{border-color:rgba(168,85,247,.4);background:rgba(168,85,247,.12)}
+.mi.accent{border-color:rgba(229,72,77,.45);background:rgba(229,72,77,.14)}
 .mi.danger{border-color:rgba(255,59,92,.4);background:rgba(255,59,92,.1)}
 .mhr{border:none;border-top:1px solid var(--gline);margin:12px 0}
 .scoreboard{
@@ -209,8 +209,8 @@ button,input,select{min-height:48px}
 }
 .scoreboard b{color:var(--tx);font-weight:700}
 .scoreboard .s-row{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
-.scoreboard .s-hot{color:#ff3b5c}
-.scoreboard .s-ok{color:#c084fc}
+.scoreboard .s-hot{color:#e5484d}
+.scoreboard .s-ok{color:#ff8a9a}
 
 .steps{
   padding:20px;border:1px solid var(--gline);border-radius:var(--radius);
@@ -218,10 +218,10 @@ button,input,select{min-height:48px}
 }
 .steps ol{margin:12px 0 0;padding-left:22px;line-height:1.95}
 #xlmain{
-  background:rgba(168,85,247,.12);
-  border-color:rgba(168,85,247,.35);
+  background:rgba(229,72,77,.14);
+  border-color:rgba(229,72,77,.4);
 }
-#xlmain:hover{background:rgba(168,85,247,.2)}
+#xlmain:hover{background:rgba(229,72,77,.22)}
 @media(max-width:520px){
   .wrap{padding:12px}
   .row.big{gap:8px}
@@ -588,10 +588,75 @@ $('#del').onclick=()=>{
   const id=cur.id;$('#dlg').close();mutate(d=>{d.parts=d.parts.filter(x=>x.id!==id)});
 };
 
-/* ===== Canvas: без анимации платы ===== */
-const cv=$('#cv'),cx=cv.getContext('2d'),still=true;
-function sz(){cv.width=innerWidth;cv.height=innerHeight;cx.clearRect(0,0,cv.width,cv.height)}
-addEventListener('resize',sz);sz();
+/* ===== Canvas: простая чёрно-красная анимация ===== */
+const cv=$('#cv'),cx=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W,H,raf,dots=[],lines=[];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const TAU=Math.PI*2;
+
+function sz(){
+  W=cv.width=innerWidth;H=cv.height=innerHeight;
+  const n=Math.max(18,Math.min(40,(W*H/28000)|0));
+  dots=Array.from({length:n},()=>({
+    x:rnd(0,W),y:rnd(0,H),
+    r:rnd(1,2.4),
+    vx:rnd(-0.25,0.25),vy:rnd(-0.2,0.2),
+    a:rnd(0.15,0.55),
+    pulse:rnd(0,TAU)
+  }));
+  // несколько горизонтальных «линий связи»
+  lines=Array.from({length:6},()=>({
+    y:rnd(H*0.15,H*0.85),
+    x:rnd(0,W),
+    len:rnd(80,220),
+    sp:rnd(0.3,0.9),
+    a:rnd(0.06,0.14)
+  }));
+}
+
+function draw(now){
+  cx.clearRect(0,0,W,H);
+  const t=now*0.001;
+
+  // тонкая сетка
+  cx.strokeStyle='rgba(229,72,77,0.03)';
+  cx.lineWidth=1;
+  for(let x=0;x<W;x+=56){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}
+  for(let y=0;y<H;y+=56){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}
+
+  // линии
+  for(const L of lines){
+    if(!still){L.x+=L.sp;if(L.x-L.len>W)L.x=-L.len}
+    cx.strokeStyle=`rgba(229,72,77,${L.a})`;
+    cx.lineWidth=1.2;
+    cx.beginPath();cx.moveTo(L.x-L.len,L.y);cx.lineTo(L.x,L.y);cx.stroke();
+    // точка на конце
+    cx.fillStyle=`rgba(255,120,130,${L.a*2})`;
+    cx.beginPath();cx.arc(L.x,L.y,1.8,0,TAU);cx.fill();
+  }
+
+  // частицы
+  for(const d of dots){
+    if(!still){
+      d.x+=d.vx;d.y+=d.vy;d.pulse+=0.03;
+      if(d.x<0)d.x=W;if(d.x>W)d.x=0;
+      if(d.y<0)d.y=H;if(d.y>H)d.y=0;
+    }
+    const a=d.a*(0.65+0.35*Math.sin(d.pulse));
+    const g=cx.createRadialGradient(d.x,d.y,0,d.x,d.y,d.r*4);
+    g.addColorStop(0,`rgba(255,90,95,${a})`);
+    g.addColorStop(1,'rgba(229,72,77,0)');
+    cx.fillStyle=g;
+    cx.beginPath();cx.arc(d.x,d.y,d.r*4,0,TAU);cx.fill();
+    cx.fillStyle=`rgba(255,180,185,${a})`;
+    cx.beginPath();cx.arc(d.x,d.y,d.r,0,TAU);cx.fill();
+  }
+
+  if(!still) raf=requestAnimationFrame(draw);
+}
+addEventListener('resize',()=>{sz();if(still)draw(performance.now())});
+sz();draw(performance.now());
+
 
 /* Использовать запчасть */
 let toastT;
