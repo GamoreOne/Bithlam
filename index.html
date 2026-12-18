@@ -199,6 +199,19 @@ button,input,select{min-height:48px}
 .chk{display:flex;align-items:center;gap:8px;margin:12px 0 0}
 .chk input{width:auto;min-height:0}
 .mi{width:100%;margin-bottom:8px;text-align:left;border-radius:12px}
+.mi.accent{border-color:rgba(168,85,247,.4);background:rgba(168,85,247,.12)}
+.mi.danger{border-color:rgba(255,59,92,.4);background:rgba(255,59,92,.1)}
+.mhr{border:none;border-top:1px solid var(--gline);margin:12px 0}
+.scoreboard{
+  margin-top:12px;padding:12px 14px;border-radius:14px;
+  background:rgba(20,14,36,.7);border:1px solid var(--gline);
+  font:600 13px/1.55 ui-monospace,monospace;color:var(--mut);
+}
+.scoreboard b{color:var(--tx);font-weight:700}
+.scoreboard .s-row{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.scoreboard .s-hot{color:#ff3b5c}
+.scoreboard .s-ok{color:#c084fc}
+
 .steps{
   padding:20px;border:1px solid var(--gline);border-radius:var(--radius);
   background:var(--glass);backdrop-filter:blur(16px);
@@ -257,7 +270,29 @@ button,input,select{min-height:48px}
 </dialog>
 </div>
 
-<dialog id="mdlg"><b>Меню</b><div style="margin-top:10px"><button class="mi" id="hs">История расхода</button><button class="mi" id="xl">↓ Скачать Excel-файл</button><button class="mi" id="il">↑ Загрузить Excel-файл</button><input id="xfile" type="file" accept=".xlsx" class="hide"><button class="mi" id="tkn">Сменить токен GitHub</button><button class="mi" id="mt">Звук: вкл</button><button class="mi" id="out">Выйти</button><button class="mi" id="mcl">Закрыть</button></div></dialog>
+<dialog id="mdlg"><b>Меню</b>
+<div id="scoreboard" class="scoreboard"></div>
+<div style="margin-top:10px">
+<button class="mi" id="hs">История расхода</button>
+<button class="mi" id="xl">↓ Скачать Excel-файл</button>
+<button class="mi" id="il">↑ Загрузить Excel-файл</button>
+<input id="xfile" type="file" accept=".xlsx" class="hide">
+<button class="mi" id="tkn">Сменить токен GitHub</button>
+<hr class="mhr">
+<button class="mi danger" id="rsp-gleb">💀 Выебать Глеба</button>
+<button class="mi danger" id="rsp-matvey">💀 Выебать Матвея</button>
+<button class="mi danger" id="fuck-open">💀 Выебать…</button>
+<hr class="mhr">
+<button class="mi" id="mt">Звук: вкл</button>
+<button class="mi" id="out">Выйти</button>
+<button class="mi" id="mcl">Закрыть</button>
+</div></dialog>
+<dialog id="fdlg"><b>Выебать</b>
+<p class="mut" style="margin:8px 0 12px">За что наказываем?</p>
+<button class="mi danger" id="fuck-mess">Выебать за бардак</button>
+<button class="mi danger" id="fuck-repair">Выебать за косячный ремонт</button>
+<button class="mi" id="fcl">Отмена</button>
+</dialog>
 <dialog id="hdlg"><b>История расхода</b><div id="hl"></div><div class="row" style="margin-top:12px"><button id="hcl">Закрыть</button></div></dialog>
 <dialog id="bdlg"><b id="bt"></b>
 <label>Название коробки (необязательно)</label><input id="bn" maxlength="60" placeholder="Например: Дисплей переклейка">
@@ -278,7 +313,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const enc=new TextEncoder(),dec=new TextDecoder();
 const START=['Дисплей переклейка'];
-const norm=d=>(d.parts=d.parts||[],d.boxes=d.boxes||[],d.names=d.names||{},d.log=d.log||[],d);
+const norm=d=>(d.parts=d.parts||[],d.boxes=d.boxes||[],d.names=d.names||{},d.log=d.log||[],d.stats=d.stats||{respectGleb:0,respectMatvey:0,fuckMess:0,fuckRepair:0},d);
 let key,salt,sha=null,db={parts:[],boxes:[],names:{}},saving=Promise.resolve(),cur,bedit=null,online=navigator.onLine,dirty=false;
 const err=t=>{$('#err').textContent=t};
 const setSt=(t,e)=>{const s=$('#st');s.textContent=t;s.style.color=e?'var(--ac)':'';s.dataset.e=e?'1':'';if(e)snd('err');else if(t==='Сохранено'||t.includes('Синхронизировано'))snd('glass')};
@@ -547,222 +582,356 @@ $('#del').onclick=()=>{
   const id=cur.id;$('#dlg').close();mutate(d=>{d.parts=d.parts.filter(x=>x.id!==id)});
 };
 
-/* ===== Canvas: чип по центру + трассы + бегущие огоньки ===== */
+/* ===== Canvas: детальная плата + компоненты + огоньки ===== */
 const cv=$('#cv'),cx=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let W,H,raf,t0=performance.now();
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const TAU=Math.PI*2;
-let traces=[],lights=[],cx0,cy0,chipS;
+let CX,CY,CHIP,traces=[],lights=[],parts=[],vias=[],busLines=[];
 
-function buildCircuit(){
-  cx0=W*0.5;cy0=H*0.48;
-  chipS=Math.min(W,H)*0.09;
-  traces=[];
-  const arms=8; // 8 направлений как у креста + диагонали
-  for(let a=0;a<arms;a++){
-    const base=a*(TAU/arms)+rnd(-0.08,0.08);
-    const branches=3+Math.random()*3|0;
-    for(let b=0;b<branches;b++){
-      const ang=base+rnd(-0.35,0.35);
-      const pts=[];
-      // старт от края чипа
-      let x=cx0+Math.cos(ang)*(chipS*0.95);
-      let y=cy0+Math.sin(ang)*(chipS*0.95);
-      pts.push([x,y]);
-      const segs=3+Math.random()*4|0;
-      let len=Math.min(W,H)*(0.12+Math.random()*0.22);
-      for(let s=0;s<segs;s++){
-        // ортогональные изломы как на реальных платах
-        const ortho=Math.random()>0.5;
-        const step=len/(segs)*(0.7+Math.random()*0.5);
-        if(ortho){
-          if(Math.random()>0.5) x+=Math.cos(ang)*step;
-          else y+=Math.sin(ang)*step;
-        }else{
-          x+=Math.cos(ang)*step*0.7+rnd(-8,8);
-          y+=Math.sin(ang)*step*0.7+rnd(-8,8);
-        }
-        // иногда резкий поворот 90°
-        if(Math.random()>0.55){
-          pts.push([x,y]);
-          if(Math.random()>0.5) x+=rnd(20,55)*(Math.random()>0.5?1:-1);
-          else y+=rnd(20,55)*(Math.random()>0.5?1:-1);
-        }
-        pts.push([x,y]);
-      }
-      // конечная площадка
-      const endR=rnd(3,5.5);
-      traces.push({pts,endR,endX:x,endY:y});
-      // ответвления от середины
-      if(Math.random()>0.5 && pts.length>2){
+function orthoPath(x0,y0,x1,y1,preferH){
+  const pts=[[x0,y0]];
+  const dx=x1-x0,dy=y1-y0;
+  if(Math.abs(dx)<2&&Math.abs(dy)<2){pts.push([x1,y1]);return pts}
+  // 1–2 ортогональных излома
+  if(preferH || Math.abs(dx)>Math.abs(dy)){
+    const mx=x0+dx*(0.35+Math.random()*0.35);
+    pts.push([mx,y0]);
+    if(Math.random()>0.4){const my=y0+dy*0.5;pts.push([mx,my]);pts.push([x1,my])}
+    else pts.push([mx,y1]);
+    pts.push([x1,y1]);
+  }else{
+    const my=y0+dy*(0.35+Math.random()*0.35);
+    pts.push([x0,my]);
+    if(Math.random()>0.4){const mx=x0+dx*0.5;pts.push([mx,my]);pts.push([mx,y1])}
+    else pts.push([x1,my]);
+    pts.push([x1,y1]);
+  }
+  return pts;
+}
+
+function buildBoard(){
+  CX=W*0.5;CY=H*0.47;
+  CHIP=Math.min(W,H)*0.1;
+  traces=[];parts=[];vias=[];lights=[];busLines=[];
+
+  // --- шины питания вокруг чипа ---
+  const ring=CHIP*1.55;
+  busLines=[
+    {pts:[[CX-ring*1.8,CY-ring],[CX+ring*1.8,CY-ring]],w:3,col:'rgba(255,59,92,0.12)'},
+    {pts:[[CX-ring*1.8,CY+ring],[CX+ring*1.8,CY+ring]],w:3,col:'rgba(99,102,241,0.12)'},
+    {pts:[[CX-ring,CY-ring*1.6],[CX-ring,CY+ring*1.6]],w:2.5,col:'rgba(168,85,247,0.1)'},
+    {pts:[[CX+ring,CY-ring*1.6],[CX+ring,CY+ring*1.6]],w:2.5,col:'rgba(168,85,247,0.1)'}
+  ];
+
+  // --- пины чипа → трассы ---
+  const sides=[
+    {n:8, ang:-Math.PI/2, ox:0, oy:-1}, // top
+    {n:8, ang:Math.PI/2, ox:0, oy:1},  // bottom
+    {n:8, ang:Math.PI, ox:-1, oy:0},   // left
+    {n:8, ang:0, ox:1, oy:0}           // right
+  ];
+  const ends=[]; // конечные точки для компонентов
+
+  for(const s of sides){
+    for(let i=0;i<s.n;i++){
+      const u=(i/(s.n-1)-0.5)*CHIP*1.55;
+      let x0=CX,y0=CY;
+      if(s.ox===0){x0=CX+u;y0=CY+s.oy*CHIP}
+      else{x0=CX+s.ox*CHIP;y0=CY+u}
+
+      // длина луча
+      const reach=Math.min(W,H)*(0.18+Math.random()*0.2);
+      let x1=x0+s.ox*reach+(s.ox===0?rnd(-30,30):rnd(-10,10));
+      let y1=y0+s.oy*reach+(s.oy===0?rnd(-30,30):rnd(-10,10));
+      // держим в пределах экрана
+      x1=Math.max(30,Math.min(W-30,x1));
+      y1=Math.max(30,Math.min(H-30,y1));
+
+      const pts=orthoPath(x0,y0,x1,y1,s.ox!==0);
+      const endR=rnd(3,5);
+      traces.push({pts,endX:x1,endY:y1,endR,kind:Math.random()>0.7?'gnd':'sig'});
+      ends.push({x:x1,y:y1,side:s});
+
+      // ответвление
+      if(Math.random()>0.45 && pts.length>2){
         const mid=pts[1+Math.random()*(pts.length-2)|0];
-        const bx=mid[0],by=mid[1];
-        const bang=ang+rnd(-1.2,1.2);
-        const bpts=[[bx,by]];
-        let px=bx,py=by;
-        for(let k=0;k<2+Math.random()*2|0;k++){
-          px+=Math.cos(bang)*rnd(25,50);
-          py+=Math.sin(bang)*rnd(25,50);
-          if(Math.random()>0.4){
-            bpts.push([px,py]);
-            if(Math.random()>0.5) px+=rnd(15,40)*(Math.random()>0.5?1:-1);
-            else py+=rnd(15,40)*(Math.random()>0.5?1:-1);
-          }
-          bpts.push([px,py]);
-        }
-        traces.push({pts:bpts,endR:rnd(2.5,4.5),endX:px,endY:py});
+        const bx1=Math.max(24,Math.min(W-24,mid[0]+rnd(-70,70)));
+        const by1=Math.max(24,Math.min(H-24,mid[1]+rnd(-70,70)));
+        const bpts=orthoPath(mid[0],mid[1],bx1,by1,Math.random()>0.5);
+        traces.push({pts:bpts,endX:bx1,endY:by1,endR:rnd(2.5,4),kind:'sig'});
+        ends.push({x:bx1,y:by1,side:s});
       }
     }
   }
-  // огоньки по трассам
-  lights=[];
+
+  // --- vias ---
   for(const tr of traces){
-    const n=1+(Math.random()>0.6?1:0);
+    if(Math.random()>0.55){
+      const p=tr.pts[Math.random()*tr.pts.length|0];
+      vias.push({x:p[0],y:p[1],r:rnd(2,3.2)});
+    }
+  }
+
+  // --- компоненты у концов трасс ---
+  const kinds=['res','cap','led','ic','crystal','transistor'];
+  for(let i=0;i<ends.length;i++){
+    if(Math.random()>0.35) continue;
+    const e=ends[i];
+    const k=kinds[Math.random()*kinds.length|0];
+    parts.push({
+      k, x:e.x, y:e.y,
+      rot:(e.side.ox!==0?0:Math.PI/2)+rnd(-0.15,0.15),
+      s:k==='ic'?rnd(14,20):rnd(9,15),
+      phase:rnd(0,TAU),
+      lit:0
+    });
+  }
+  // несколько крупных IC по углам
+  const corners=[[0.18,0.18],[0.82,0.18],[0.18,0.82],[0.82,0.82]];
+  for(const [fx,fy] of corners){
+    if(Math.random()>0.3){
+      parts.push({k:'ic',x:W*fx,y:H*fy,rot:0,s:rnd(16,24),phase:rnd(0,TAU),lit:0});
+      // короткие трассы от углового IC к ближайшей зоне
+      const tx=CX+(fx-0.5)*CHIP*3, ty=CY+(fy-0.5)*CHIP*3;
+      const pts=orthoPath(W*fx,H*fy,tx,ty,true);
+      traces.push({pts,endX:tx,endY:ty,endR:3,kind:'sig'});
+    }
+  }
+
+  // --- огоньки ---
+  for(const tr of traces){
+    const n=1+(Math.random()>0.5?1:0)+(tr.pts.length>4&&Math.random()>0.7?1:0);
     for(let i=0;i<n;i++){
       lights.push({
-        tr,
-        t:rnd(0,1),
-        sp:rnd(0.15,0.4)*(Math.random()>0.5?1:-1),
-        hue:Math.random()>0.4?0:1,
-        trail:rnd(0.04,0.1)
+        tr, t:rnd(0,1),
+        sp:rnd(0.12,0.38)*(Math.random()>0.5?1:-1),
+        hue:tr.kind==='gnd'?2:Math.random()>0.45?0:1,
+        trail:rnd(0.035,0.09)
       });
     }
   }
 }
 
-function sz(){
-  W=cv.width=innerWidth;H=cv.height=innerHeight;
-  buildCircuit();
-}
+function sz(){W=cv.width=innerWidth;H=cv.height=innerHeight;buildBoard()}
 
-function pointOnTrace(pts,t){
-  // t 0..1 along polyline by segment count
-  if(pts.length<2) return {x:pts[0][0],y:pts[0][1]};
-  const n=pts.length-1;
-  const u=((t%1)+1)%1*n;
-  const i=Math.min(n-1,u|0);
-  const f=u-i;
-  return {
-    x:pts[i][0]+(pts[i+1][0]-pts[i][0])*f,
-    y:pts[i][1]+(pts[i+1][1]-pts[i][1])*f
-  };
-}
-
-function drawChip(s){
-  const half=s;
-  // корпус
-  const g=cx.createLinearGradient(-half,-half,half,half);
-  g.addColorStop(0,'#1a1228');
-  g.addColorStop(0.5,'#2a1a40');
-  g.addColorStop(1,'#140e20');
-  cx.fillStyle=g;
-  cx.strokeStyle='rgba(180,140,255,0.55)';
-  cx.lineWidth=2;
-  cx.beginPath();
-  cx.rect(-half,-half,half*2,half*2);
-  cx.fill();cx.stroke();
-  // внутренняя рамка
-  cx.strokeStyle='rgba(255,59,92,0.35)';
-  cx.lineWidth=1;
-  cx.strokeRect(-half*0.72,-half*0.72,half*1.44,half*1.44);
-  // центральный блик
-  const cg=cx.createRadialGradient(0,0,0,0,0,half*0.55);
-  cg.addColorStop(0,'rgba(220,200,255,0.25)');
-  cg.addColorStop(1,'rgba(220,200,255,0)');
-  cx.fillStyle=cg;
-  cx.beginPath();cx.arc(0,0,half*0.55,0,TAU);cx.fill();
-  // ножки по 4 сторонам
-  const pins=6;
-  cx.fillStyle='rgba(160,140,200,0.7)';
-  cx.strokeStyle='rgba(120,100,160,0.5)';
-  cx.lineWidth=1;
-  for(let i=0;i<pins;i++){
-    const p=(i/(pins-1)-0.5)*half*1.5;
-    // top
-    cx.fillRect(p-1.5,-half-7,3,7);
-    // bottom
-    cx.fillRect(p-1.5,half,3,7);
-    // left
-    cx.fillRect(-half-7,p-1.5,7,3);
-    // right
-    cx.fillRect(half,p-1.5,7,3);
+function pointOn(pts,t){
+  if(pts.length<2)return{x:pts[0][0],y:pts[0][1]};
+  // по длине
+  let total=0;const seg=[];
+  for(let i=0;i<pts.length-1;i++){
+    const d=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);
+    seg.push(d);total+=d;
   }
+  if(total<1)return{x:pts[0][0],y:pts[0][1]};
+  let u=(((t%1)+1)%1)*total;
+  for(let i=0;i<seg.length;i++){
+    if(u<=seg[i]||i===seg.length-1){
+      const f=seg[i]<1?0:u/seg[i];
+      return{x:pts[i][0]+(pts[i+1][0]-pts[i][0])*f,y:pts[i][1]+(pts[i+1][1]-pts[i][1])*f};
+    }
+    u-=seg[i];
+  }
+  return{x:pts[pts.length-1][0],y:pts[pts.length-1][1]};
+}
+
+function drawPart(p,glow){
+  const s=p.s;
+  cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);
+  const a=0.35+glow*0.5;
+  cx.lineWidth=1.3;
+  cx.lineCap='round';cx.lineJoin='round';
+  if(p.k==='res'){
+    cx.strokeStyle=`rgba(220,180,255,${a})`;
+    cx.beginPath();cx.moveTo(-s,0);cx.lineTo(-s*0.45,0);
+    cx.lineTo(-s*0.3,-s*0.28);cx.lineTo(-s*0.05,s*0.28);
+    cx.lineTo(s*0.15,-s*0.28);cx.lineTo(s*0.35,s*0.28);
+    cx.lineTo(s*0.45,0);cx.lineTo(s,0);cx.stroke();
+    cx.fillStyle=`rgba(180,120,80,${0.25+glow*0.3})`;
+    cx.fillRect(-s*0.4,-s*0.22,s*0.8,s*0.44);
+  }else if(p.k==='cap'){
+    cx.strokeStyle=`rgba(200,170,255,${a})`;
+    cx.beginPath();cx.moveTo(-s,0);cx.lineTo(-s*0.2,0);
+    cx.moveTo(-s*0.2,-s*0.4);cx.lineTo(-s*0.2,s*0.4);
+    cx.moveTo(s*0.2,-s*0.4);cx.lineTo(s*0.2,s*0.4);
+    cx.moveTo(s*0.2,0);cx.lineTo(s,0);cx.stroke();
+  }else if(p.k==='led'){
+    const on=0.3+glow*0.7;
+    cx.fillStyle=`rgba(255,59,92,${on})`;
+    cx.strokeStyle=`rgba(255,120,140,${a})`;
+    cx.beginPath();cx.moveTo(-s*0.15,-s*0.4);cx.lineTo(s*0.4,0);cx.lineTo(-s*0.15,s*0.4);cx.closePath();cx.fill();cx.stroke();
+    cx.beginPath();cx.moveTo(s*0.45,-s*0.35);cx.lineTo(s*0.45,s*0.35);cx.stroke();
+    if(glow>0.3){
+      const g=cx.createRadialGradient(0,0,0,0,0,s);
+      g.addColorStop(0,`rgba(255,80,100,${glow*0.45})`);g.addColorStop(1,'rgba(255,80,100,0)');
+      cx.fillStyle=g;cx.beginPath();cx.arc(0,0,s,0,TAU);cx.fill();
+    }
+  }else if(p.k==='ic'){
+    cx.fillStyle=`rgba(25,18,40,${0.85})`;
+    cx.strokeStyle=`rgba(180,140,255,${a})`;
+    cx.lineWidth=1.4;
+    cx.beginPath();cx.rect(-s,-s*0.65,s*2,s*1.3);cx.fill();cx.stroke();
+    // notch
+    cx.fillStyle=`rgba(168,85,247,${0.35+glow*0.3})`;
+    cx.beginPath();cx.arc(-s*0.7,0,s*0.12,0,TAU);cx.fill();
+    // pins
+    cx.fillStyle=`rgba(150,130,190,${0.55+glow*0.3})`;
+    for(let i=-3;i<=3;i++){
+      cx.fillRect(i*s*0.28-1.2,-s*0.65-5,2.4,5);
+      cx.fillRect(i*s*0.28-1.2,s*0.65,2.4,5);
+    }
+  }else if(p.k==='crystal'){
+    cx.strokeStyle=`rgba(200,180,255,${a})`;
+    cx.beginPath();cx.rect(-s*0.35,-s*0.5,s*0.7,s);cx.stroke();
+    cx.beginPath();cx.moveTo(-s*0.7,0);cx.lineTo(-s*0.35,0);cx.moveTo(s*0.35,0);cx.lineTo(s*0.7,0);cx.stroke();
+  }else{ // transistor
+    cx.strokeStyle=`rgba(210,180,255,${a})`;
+    cx.beginPath();cx.moveTo(0,-s*0.55);cx.lineTo(s*0.45,s*0.4);cx.lineTo(-s*0.45,s*0.4);cx.closePath();cx.stroke();
+    cx.beginPath();cx.moveTo(0,-s*0.55);cx.lineTo(0,-s*0.85);
+    cx.moveTo(-s*0.3,s*0.4);cx.lineTo(-s*0.3,s*0.7);
+    cx.moveTo(s*0.3,s*0.4);cx.lineTo(s*0.3,s*0.7);cx.stroke();
+  }
+  cx.restore();
+}
+
+function drawCPU(s){
+  cx.save();cx.translate(CX,CY);
+  // glow
+  const bg=cx.createRadialGradient(0,0,s*0.4,0,0,s*2.4);
+  bg.addColorStop(0,'rgba(168,85,247,0.14)');
+  bg.addColorStop(0.5,'rgba(255,59,92,0.05)');
+  bg.addColorStop(1,'rgba(0,0,0,0)');
+  cx.fillStyle=bg;cx.beginPath();cx.arc(0,0,s*2.4,0,TAU);cx.fill();
+
+  // body
+  const g=cx.createLinearGradient(-s,-s,s,s);
+  g.addColorStop(0,'#1c1430');g.addColorStop(0.45,'#2a1c48');g.addColorStop(1,'#120c22');
+  cx.fillStyle=g;
+  cx.strokeStyle='rgba(190,150,255,0.6)';cx.lineWidth=2.2;
+  cx.beginPath();cx.rect(-s,-s,s*2,s*2);cx.fill();cx.stroke();
+
+  // inner die
+  cx.fillStyle='rgba(40,28,70,0.9)';
+  cx.strokeStyle='rgba(255,59,92,0.35)';cx.lineWidth=1;
+  cx.strokeRect(-s*0.62,-s*0.62,s*1.24,s*1.24);
+  cx.fillRect(-s*0.55,-s*0.55,s*1.1,s*1.1);
+
+  // die pattern
+  cx.strokeStyle='rgba(168,85,247,0.2)';cx.lineWidth=0.8;
+  for(let i=-2;i<=2;i++){
+    cx.beginPath();cx.moveTo(i*s*0.18,-s*0.5);cx.lineTo(i*s*0.18,s*0.5);cx.stroke();
+    cx.beginPath();cx.moveTo(-s*0.5,i*s*0.18);cx.lineTo(s*0.5,i*s*0.18);cx.stroke();
+  }
+  // center mark
+  const cg=cx.createRadialGradient(0,0,0,0,0,s*0.35);
+  cg.addColorStop(0,'rgba(255,200,220,0.2)');cg.addColorStop(1,'rgba(255,200,220,0)');
+  cx.fillStyle=cg;cx.beginPath();cx.arc(0,0,s*0.35,0,TAU);cx.fill();
+
+  // pins
+  const pins=8;
+  cx.fillStyle='rgba(170,150,210,0.75)';
+  for(let i=0;i<pins;i++){
+    const p=(i/(pins-1)-0.5)*s*1.55;
+    cx.fillRect(p-1.6,-s-8,3.2,8);
+    cx.fillRect(p-1.6,s,3.2,8);
+    cx.fillRect(-s-8,p-1.6,8,3.2);
+    cx.fillRect(s,p-1.6,8,3.2);
+  }
+  // pin highlight pulse
+  cx.fillStyle='rgba(255,59,92,0.25)';
+  const tick=(performance.now()*0.004)%pins|0;
+  const ph=(tick/(pins-1)-0.5)*s*1.55;
+  cx.fillRect(ph-1.6,-s-8,3.2,8);
+  cx.fillRect(ph-1.6,s,3.2,8);
+  cx.restore();
 }
 
 function draw(now){
   const t=(now-t0)*0.001;
   cx.clearRect(0,0,W,H);
 
-  // едва заметная сетка
-  cx.strokeStyle='rgba(100,80,150,0.03)';
-  cx.lineWidth=1;
-  for(let x=0;x<W;x+=48){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}
-  for(let y=0;y<H;y+=48){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}
+  // PCB texture grid
+  cx.strokeStyle='rgba(90,70,140,0.035)';cx.lineWidth=1;
+  for(let x=0;x<W;x+=36){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}
+  for(let y=0;y<H;y+=36){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}
 
-  // трассы
-  cx.lineCap='round';cx.lineJoin='round';
-  for(const tr of traces){
-    const pts=tr.pts;
-    if(pts.length<2) continue;
-    cx.strokeStyle='rgba(100,75,160,0.32)';
-    cx.lineWidth=2.2;
-    cx.beginPath();
-    cx.moveTo(pts[0][0],pts[0][1]);
-    for(let i=1;i<pts.length;i++) cx.lineTo(pts[i][0],pts[i][1]);
+  // power buses
+  cx.lineCap='round';
+  for(const b of busLines){
+    cx.strokeStyle=b.col;cx.lineWidth=b.w;
+    cx.beginPath();cx.moveTo(b.pts[0][0],b.pts[0][1]);
+    for(let i=1;i<b.pts.length;i++)cx.lineTo(b.pts[i][0],b.pts[i][1]);
     cx.stroke();
-    // конечная площадка
-    cx.fillStyle='rgba(20,14,36,0.95)';
-    cx.beginPath();cx.arc(tr.endX,tr.endY,tr.endR,0,TAU);cx.fill();
-    cx.strokeStyle='rgba(160,120,220,0.4)';
-    cx.lineWidth=1.3;
-    cx.beginPath();cx.arc(tr.endX,tr.endY,tr.endR,0,TAU);cx.stroke();
-    cx.fillStyle='rgba(90,70,130,0.55)';
-    cx.beginPath();cx.arc(tr.endX,tr.endY,tr.endR*0.35,0,TAU);cx.fill();
   }
 
-  // бегущие огоньки
+  // traces
+  for(const tr of traces){
+    const pts=tr.pts;if(pts.length<2)continue;
+    cx.strokeStyle=tr.kind==='gnd'?'rgba(80,100,160,0.28)':'rgba(110,80,170,0.34)';
+    cx.lineWidth=tr.kind==='gnd'?2.8:2.1;
+    cx.beginPath();cx.moveTo(pts[0][0],pts[0][1]);
+    for(let i=1;i<pts.length;i++)cx.lineTo(pts[i][0],pts[i][1]);
+    cx.stroke();
+    // pad
+    cx.fillStyle='rgba(18,12,32,0.95)';
+    cx.beginPath();cx.arc(tr.endX,tr.endY,tr.endR,0,TAU);cx.fill();
+    cx.strokeStyle='rgba(160,125,220,0.4)';cx.lineWidth=1.2;
+    cx.beginPath();cx.arc(tr.endX,tr.endY,tr.endR,0,TAU);cx.stroke();
+    cx.fillStyle='rgba(90,70,130,0.5)';
+    cx.beginPath();cx.arc(tr.endX,tr.endY,tr.endR*0.32,0,TAU);cx.fill();
+  }
+
+  // vias
+  for(const v of vias){
+    cx.fillStyle='rgba(30,22,50,0.95)';
+    cx.beginPath();cx.arc(v.x,v.y,v.r,0,TAU);cx.fill();
+    cx.strokeStyle='rgba(140,110,200,0.35)';cx.lineWidth=1;
+    cx.beginPath();cx.arc(v.x,v.y,v.r,0,TAU);cx.stroke();
+    cx.fillStyle='rgba(60,45,90,0.7)';
+    cx.beginPath();cx.arc(v.x,v.y,v.r*0.35,0,TAU);cx.fill();
+  }
+
+  // reset part glow, then lights will light nearby parts
+  for(const p of parts)p.lit*=0.92;
+
+  // running lights
   for(const L of lights){
     if(!still){
-      L.t+=L.sp*0.012;
-      if(L.t>1) L.t-=1;
-      if(L.t<0) L.t+=1;
+      L.t+=L.sp*0.011;
+      if(L.t>1)L.t-=1;if(L.t<0)L.t+=1;
     }
     const pts=L.tr.pts;
-    const pos=pointOnTrace(pts,L.t);
-    // хвост
-    for(let s=4;s>=0;s--){
-      const tt=L.t-s*L.trail;
-      const p=pointOnTrace(pts,tt);
-      const a=0.12+0.5*(1-s/4);
-      const r=1+2.4*(1-s/4);
-      cx.fillStyle=L.hue===0?`rgba(255,59,92,${a})`:`rgba(168,85,247,${a})`;
-      cx.beginPath();cx.arc(p.x,p.y,r,0,TAU);cx.fill();
+    const pos=pointOn(pts,L.t);
+    // trail
+    for(let s=5;s>=0;s--){
+      const p=pointOn(pts,L.t-s*L.trail);
+      const a=0.1+0.5*(1-s/5);
+      const r=1+2.6*(1-s/5);
+      const col=L.hue===0?`rgba(255,59,92,${a})`:L.hue===1?`rgba(168,85,247,${a})`:`rgba(99,140,255,${a})`;
+      cx.fillStyle=col;cx.beginPath();cx.arc(p.x,p.y,r,0,TAU);cx.fill();
     }
-    // ядро
-    cx.fillStyle=L.hue===0?'rgba(255,210,220,0.95)':'rgba(230,215,255,0.95)';
+    cx.fillStyle=L.hue===0?'rgba(255,215,225,0.95)':L.hue===1?'rgba(230,215,255,0.95)':'rgba(200,220,255,0.95)';
     cx.beginPath();cx.arc(pos.x,pos.y,1.5,0,TAU);cx.fill();
-    // glow
-    const g=cx.createRadialGradient(pos.x,pos.y,0,pos.x,pos.y,9);
+    const g=cx.createRadialGradient(pos.x,pos.y,0,pos.x,pos.y,10);
     if(L.hue===0){g.addColorStop(0,'rgba(255,59,92,0.5)');g.addColorStop(1,'rgba(255,59,92,0)')}
-    else{g.addColorStop(0,'rgba(168,85,247,0.45)');g.addColorStop(1,'rgba(168,85,247,0)')}
-    cx.fillStyle=g;
-    cx.beginPath();cx.arc(pos.x,pos.y,9,0,TAU);cx.fill();
+    else if(L.hue===1){g.addColorStop(0,'rgba(168,85,247,0.45)');g.addColorStop(1,'rgba(168,85,247,0)')}
+    else{g.addColorStop(0,'rgba(99,140,255,0.45)');g.addColorStop(1,'rgba(99,140,255,0)')}
+    cx.fillStyle=g;cx.beginPath();cx.arc(pos.x,pos.y,10,0,TAU);cx.fill();
+
+    // light up nearby components
+    for(const p of parts){
+      const d=Math.hypot(p.x-pos.x,p.y-pos.y);
+      if(d<28)p.lit=Math.max(p.lit,1-d/28);
+    }
   }
 
-  // центральный чип
-  cx.save();
-  cx.translate(cx0,cy0);
-  // мягкое свечение под чипом
-  const bg=cx.createRadialGradient(0,0,chipS*0.5,0,0,chipS*2.2);
-  bg.addColorStop(0,'rgba(168,85,247,0.12)');
-  bg.addColorStop(0.5,'rgba(255,59,92,0.05)');
-  bg.addColorStop(1,'rgba(0,0,0,0)');
-  cx.fillStyle=bg;
-  cx.beginPath();cx.arc(0,0,chipS*2.2,0,TAU);cx.fill();
-  drawChip(chipS);
-  cx.restore();
+  // components
+  for(const p of parts)drawPart(p,p.lit);
 
-  if(!still) raf=requestAnimationFrame(draw);
+  // CPU on top
+  drawCPU(CHIP);
+
+  if(!still)raf=requestAnimationFrame(draw);
 }
 addEventListener('resize',()=>{sz();if(still)draw(performance.now())});
 sz();draw(performance.now());
@@ -940,9 +1109,47 @@ $('#xfile').onchange=async e=>{
 };
 
 /* Интерфейс */
-$('#mn').onclick=()=>$('#mdlg').showModal();
+function ensureStats(){
+  if(!db.stats) db.stats={respectGleb:0,respectMatvey:0,fuckMess:0,fuckRepair:0};
+  const s=db.stats;
+  s.respectGleb|=0;s.respectMatvey|=0;s.fuckMess|=0;s.fuckRepair|=0;
+  return s;
+}
+function renderScore(){
+  const s=ensureStats();
+  const el=$('#scoreboard');if(!el)return;
+  el.innerHTML=`
+    <div class="s-row"><span class="s-hot">Выебать <b>Глеба</b></span><span class="s-hot">${s.respectGleb}</span></div>
+    <div class="s-row"><span class="s-hot">Выебать <b>Матвея</b></span><span class="s-hot">${s.respectMatvey}</span></div>
+    <div class="s-row"><span class="s-hot">Выебать за бардак</span><span class="s-hot">${s.fuckMess}</span></div>
+    <div class="s-row"><span class="s-hot">Выебать за косячный ремонт</span><span class="s-hot">${s.fuckRepair}</span></div>
+    <div class="s-row" style="margin-top:6px;opacity:.8"><span>Выебать Глеба+Матвея</span><span>${s.respectGleb+s.respectMatvey}</span></div>
+    <div class="s-row" style="opacity:.8"><span>Всего выебать</span><span class="s-hot">${s.fuckMess+s.fuckRepair}</span></div>`;
+}
+function bumpStat(key,toastText){
+  mutate(d=>{
+    d.stats=d.stats||{respectGleb:0,respectMatvey:0,fuckMess:0,fuckRepair:0};
+    d.stats[key]=(d.stats[key]|0)+1;
+  });
+  note(toastText);
+  renderScore();
+}
+$('#mn').onclick=()=>{renderScore();$('#mdlg').showModal()};
 $('#mcl').onclick=()=>$('#mdlg').close();
-$('#mdlg').onclick=e=>{if(e.target.closest('button'))$('#mdlg').close()};
+$('#mdlg').onclick=e=>{
+  const b=e.target.closest('button');
+  if(!b)return;
+  // пункты респекта/выебать закрываем сами точечно
+  if(b.id==='fuck-open'||b.id==='rsp-gleb'||b.id==='rsp-matvey')return;
+  if(b.closest('#mdlg'))$('#mdlg').close();
+};
+$('#rsp-gleb').onclick=()=>{bumpStat('respectGleb','Выебать Глеба 💀');$('#mdlg').close()};
+$('#rsp-matvey').onclick=()=>{bumpStat('respectMatvey','Выебать Матвея 💀');$('#mdlg').close()};
+$('#fuck-open').onclick=()=>{$('#mdlg').close();$('#fdlg').showModal()};
+$('#fcl').onclick=()=>$('#fdlg').close();
+$('#fuck-mess').onclick=()=>{bumpStat('fuckMess','Выебать за бардак 💀');$('#fdlg').close()};
+$('#fuck-repair').onclick=()=>{bumpStat('fuckRepair','Выебать за косячный ремонт 💀');$('#fdlg').close()};
+
 $('#bchips').onclick=e=>{const c=e.target.closest('.bch');if(c){$('#bx').value=c.dataset.b;render()}};
 $('#qm').onclick=()=>{const q=$('#f_qty');q.value=Math.max(0,(+q.value||0)-1)};
 $('#qp').onclick=()=>{const q=$('#f_qty');q.value=(+q.value||0)+1};
