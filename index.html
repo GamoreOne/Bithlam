@@ -278,10 +278,19 @@ button,input,select{min-height:48px}
 <button class="mi" id="il">↑ Загрузить Excel-файл</button>
 <input id="xfile" type="file" accept=".xlsx" class="hide">
 <button class="mi" id="tkn">Сменить токен GitHub</button>
+<button class="mi danger" id="del-box">Удалить коробку…</button>
 <hr class="mhr">
-<button class="mi accent" id="rsp-gleb">🔥 Респекнуть Глебу</button>
-<button class="mi accent" id="rsp-matvey">🔥 Респекнуть Матвею</button>
+<div id="master-actions"></div>
 <button class="mi danger" id="fuck-open">💀 Выебать…</button>
+<div id="secret-menu" class="hide">
+<hr class="mhr">
+<div class="mut" style="margin:0 0 8px;font-size:12px;letter-spacing:.08em">СЕКРЕТНОЕ МЕНЮ</div>
+<button class="mi accent" id="sec-add-master">＋ Добавить мастера</button>
+<button class="mi" id="sec-del-master">Удалить мастера…</button>
+<button class="mi" id="sec-clear-stats">Очистить статистику (респект / выебать)</button>
+<button class="mi danger" id="sec-clear-db">Очистить базу запчастей</button>
+<button class="mi danger" id="sec-wipe">Удалить полностью приложение</button>
+</div>
 <hr class="mhr">
 <button class="mi" id="mt">Звук: вкл</button>
 <button class="mi" id="out">Выйти</button>
@@ -295,9 +304,17 @@ button,input,select{min-height:48px}
 </dialog>
 <dialog id="fwho"><b id="fwho-title">Кого?</b>
 <p class="mut" style="margin:8px 0 12px">Выбери виновного</p>
-<button class="mi danger" id="fuck-gleb">Глеба</button>
-<button class="mi danger" id="fuck-matvey">Матвея</button>
+<div id="fwho-list"></div>
 <button class="mi" id="fwho-cl">Отмена</button>
+</dialog>
+<dialog id="master-dlg"><b id="master-dlg-title">Мастер</b>
+<label>Имя</label><input id="master-name" maxlength="40" placeholder="Например: Глеб">
+<div class="row" style="margin-top:14px"><button class="pr" id="master-ok">Сохранить</button><button id="master-cl">Отмена</button></div>
+</dialog>
+<dialog id="master-del-dlg"><b>Удалить мастера</b>
+<p class="mut" style="margin:8px 0 12px">Статистика этого мастера тоже будет удалена</p>
+<div id="master-del-list"></div>
+<button class="mi" id="master-del-cl">Отмена</button>
 </dialog>
 <dialog id="hdlg"><b>История расхода</b><div id="hl"></div><div class="row" style="margin-top:12px"><button id="hcl">Закрыть</button></div></dialog>
 <dialog id="bdlg"><b id="bt"></b>
@@ -306,6 +323,11 @@ button,input,select{min-height:48px}
 <div class="row" style="margin-top:14px"><button class="pr" id="bok"></button><button id="bcl">Отмена</button></div>
 </dialog>
 
+<dialog id="box-del-dlg"><b>Удалить коробку</b>
+<p class="mut" style="margin:8px 0 12px">Запчасти из коробки тоже будут удалены</p>
+<div id="box-del-list"></div>
+<button class="mi" id="box-del-cl">Отмена</button>
+</dialog>
 <div id="toast" class="hide"></div>
 
 <div id="plab" class="hide">
@@ -319,7 +341,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const enc=new TextEncoder(),dec=new TextDecoder();
 const START=['Дисплей переклейка'];
-const norm=d=>(d.parts=d.parts||[],d.boxes=d.boxes||[],d.names=d.names||{},d.log=d.log||[],d.stats=d.stats||{respectGleb:0,respectMatvey:0,fuckMessGleb:0,fuckMessMatvey:0,fuckRepairGleb:0,fuckRepairMatvey:0},d);
+const norm=d=>(d.parts=d.parts||[],d.boxes=d.boxes||[],d.names=d.names||{},d.log=d.log||[],d.masters=d.masters||null,d.stats=d.stats||{},d);
 let key,salt,sha=null,db={parts:[],boxes:[],names:{}},saving=Promise.resolve(),cur,bedit=null,online=navigator.onLine,dirty=false;
 const err=t=>{$('#err').textContent=t};
 const setSt=(t,e)=>{const s=$('#st');s.textContent=t;s.style.color=e?'var(--ac)':'';s.dataset.e=e?'1':'';if(e)snd('err');else if(t==='Сохранено'||t.includes('Синхронизировано'))snd('glass')};
@@ -521,7 +543,7 @@ function render(){
   $('#list').innerHTML=list.map((p,i)=>`<div class="card${p.qty<1?' out':''}" data-id="${esc(p.id)}" style="animation-delay:${Math.min(i*30,300)}ms"><div class="box" data-box="${esc(p.box)}">№ ${esc(p.box)}</div><div class="info"><b>${esc(p.name)}</b>${p.cat?' · '+esc(p.cat):''}<div class="mut">${esc(p.models||'')}${p.note?' · '+esc(p.note):''}${db.names[p.box]?' · '+esc(db.names[p.box]):''}</div></div><div class="side"><div class="qty">${p.qty>0?esc(p.qty)+' шт':'<span class="tag">Закончилось</span>'}</div><button class="use pr" data-use="${esc(p.id)}"${p.qty>0?'':' disabled'}>Использовать</button></div></div>`).join('')
     ||(db.boxes.length?'<p class="mut">Ничего не найдено. Измените запрос или нажмите «Добавить запчасть».</p>':'<div class="steps"><b>Начните с трёх шагов</b><ol><li>Нажмите «Создать коробку»</li><li>Распечатайте этикетку и наклейте её на коробку</li><li>Нажмите «Добавить запчасть» и выберите коробку</li></ol></div>');
 }
-$('#q').oninput=render;$('#bx').oninput=render;
+$('#q').oninput=()=>{const v=($('#q').value||'').trim().toLowerCase();if(v===SECRET_PW){setSecret(true);$('#q').value='';}render()};$('#bx').oninput=render;
 $('#q').onkeydown=e=>{
   const v=$('#q').value.trim();
   if(e.key==='Enter'&&/^\d+$/.test(v)&&db.boxes.includes(Number(v))){$('#bx').value=v;$('#q').value='';render()}
@@ -830,49 +852,112 @@ $('#xfile').onchange=async e=>{
   }catch(err){note('Ошибка Excel: '+err.message)}
 };
 
-/* Интерфейс */
+
+/* Интерфейс: мастера, статистика, секретное меню */
+let secretOn=false;
+const SECRET_PW='pidorasi';
+const DEFAULT_MASTERS=()=>[
+  {id:'gleb',name:'Глеб'},
+  {id:'matvey',name:'Матвей'}
+];
+function masters(){
+  if(!db.masters||!db.masters.length){
+    db.masters=DEFAULT_MASTERS();
+  }
+  return db.masters;
+}
 function ensureStats(){
-  if(!db.stats) db.stats={respectGleb:0,respectMatvey:0,fuckMessGleb:0,fuckMessMatvey:0,fuckRepairGleb:0,fuckRepairMatvey:0};
-  const s=db.stats;
+  const s=db.stats=db.stats||{};
+  s.respect=s.respect||{};
+  s.fuckMess=s.fuckMess||{};
+  s.fuckRepair=s.fuckRepair||{};
   // миграция со старых ключей
-  if(s.fuckMess){s.fuckMessGleb=(s.fuckMessGleb|0)+(s.fuckMess|0);delete s.fuckMess}
-  if(s.fuckRepair){s.fuckRepairGleb=(s.fuckRepairGleb|0)+(s.fuckRepair|0);delete s.fuckRepair}
-  s.respectGleb|=0;s.respectMatvey|=0;
-  s.fuckMessGleb|=0;s.fuckMessMatvey|=0;s.fuckRepairGleb|=0;s.fuckRepairMatvey|=0;
+  if('respectGleb' in s){s.respect.gleb=(s.respect.gleb|0)+(s.respectGleb|0);delete s.respectGleb}
+  if('respectMatvey' in s){s.respect.matvey=(s.respect.matvey|0)+(s.respectMatvey|0);delete s.respectMatvey}
+  if('fuckMessGleb' in s){s.fuckMess.gleb=(s.fuckMess.gleb|0)+(s.fuckMessGleb|0);delete s.fuckMessGleb}
+  if('fuckMessMatvey' in s){s.fuckMess.matvey=(s.fuckMess.matvey|0)+(s.fuckMessMatvey|0);delete s.fuckMessMatvey}
+  if('fuckRepairGleb' in s){s.fuckRepair.gleb=(s.fuckRepair.gleb|0)+(s.fuckRepairGleb|0);delete s.fuckRepairGleb}
+  if('fuckRepairMatvey' in s){s.fuckRepair.matvey=(s.fuckRepair.matvey|0)+(s.fuckRepairMatvey|0);delete s.fuckRepairMatvey}
+  if(s.fuckMess && typeof s.fuckMess==='number'){s.fuckMess={}}
+  if(s.fuckRepair && typeof s.fuckRepair==='number'){s.fuckRepair={}}
+  for(const m of masters()){
+    s.respect[m.id]=s.respect[m.id]|0;
+    s.fuckMess[m.id]=s.fuckMess[m.id]|0;
+    s.fuckRepair[m.id]=s.fuckRepair[m.id]|0;
+  }
   return s;
+}
+function dative(name){
+  // грубое «кому» для коротких имён; иначе как есть
+  const map={Глеб:'Глебу',Матвей:'Матвею',Иван:'Ивану',Сергей:'Сергею',Андрей:'Андрею',Дмитрий:'Дмитрию',Алексей:'Алексею',Павел:'Павлу',Михаил:'Михаилу',Николай:'Николаю',Егор:'Егору',Олег:'Олегу',Роман:'Роману',Артём:'Артёму',Артем:'Артему',Кирилл:'Кириллу',Максим:'Максиму',Владимир:'Владимиру',Денис:'Денису',Игорь:'Игорю',Юрий:'Юрию',Виктор:'Виктору',Антон:'Антону',Тимур:'Тимуру',Руслан:'Руслану'};
+  return map[name]||(name.endsWith('й')?name.slice(0,-1)+'ю':name.endsWith('а')?name.slice(0,-1)+'е':name+'у');
+}
+function accusative(name){
+  const map={Глеб:'Глеба',Матвей:'Матвея',Иван:'Ивана',Сергей:'Сергея',Андрей:'Андрея',Дмитрий:'Дмитрия',Алексей:'Алексея',Павел:'Павла',Михаил:'Михаила',Николай:'Николая',Егор:'Егора',Олег:'Олега',Роман:'Романа',Артём:'Артёма',Артем:'Артема',Кирилл:'Кирилла',Максим:'Максима',Владимир:'Владимира',Денис:'Дениса',Игорь:'Игоря',Юрий:'Юрия',Виктор:'Виктора',Антон:'Антона',Тимур:'Тимура',Руслан:'Руслана'};
+  return map[name]||(name.endsWith('й')?name.slice(0,-1)+'я':name.endsWith('а')?name.slice(0,-1)+'у':name+'а');
 }
 function renderScore(){
   const s=ensureStats();
   const el=$('#scoreboard');if(!el)return;
-  const fuckG=s.fuckMessGleb+s.fuckRepairGleb;
-  const fuckM=s.fuckMessMatvey+s.fuckRepairMatvey;
-  el.innerHTML=`
-    <div class="s-row"><span class="s-ok">Респект <b>Глебу</b></span><span class="s-ok">${s.respectGleb}</span></div>
-    <div class="s-row"><span class="s-ok">Респект <b>Матвею</b></span><span class="s-ok">${s.respectMatvey}</span></div>
-    <div class="s-row"><span class="s-hot">Выебать <b>Глеба</b></span><span class="s-hot">${fuckG}</span></div>
-    <div class="s-row"><span class="s-hot">Выебать <b>Матвея</b></span><span class="s-hot">${fuckM}</span></div>
-    <div class="s-row" style="margin-top:6px;opacity:.8"><span>за бардак</span><span class="s-hot">Г ${s.fuckMessGleb} · М ${s.fuckMessMatvey}</span></div>
-    <div class="s-row" style="opacity:.8"><span>за косячный ремонт</span><span class="s-hot">Г ${s.fuckRepairGleb} · М ${s.fuckRepairMatvey}</span></div>`;
+  const ms=masters();
+  let html='';
+  for(const m of ms){
+    html+=`<div class="s-row"><span class="s-ok">Респект <b>${esc(dative(m.name))}</b></span><span class="s-ok">${s.respect[m.id]|0}</span></div>`;
+  }
+  for(const m of ms){
+    const f=(s.fuckMess[m.id]|0)+(s.fuckRepair[m.id]|0);
+    html+=`<div class="s-row"><span class="s-hot">Выебать <b>${esc(accusative(m.name))}</b></span><span class="s-hot">${f}</span></div>`;
+  }
+  html+='<div class="s-row" style="margin-top:6px;opacity:.8"><span>за бардак</span><span class="s-hot">'+ms.map(m=>esc(m.name[0])+' '+(s.fuckMess[m.id]|0)).join(' · ')+'</span></div>';
+  html+='<div class="s-row" style="opacity:.8"><span>за косячный ремонт</span><span class="s-hot">'+ms.map(m=>esc(m.name[0])+' '+(s.fuckRepair[m.id]|0)).join(' · ')+'</span></div>';
+  el.innerHTML=html;
 }
-function bumpStat(key,toastText){
+function renderMasterActions(){
+  const box=$('#master-actions');if(!box)return;
+  box.innerHTML=masters().map(m=>`<button class="mi accent" data-respect="${esc(m.id)}">🔥 Респекнуть ${esc(dative(m.name))}</button>`).join('');
+}
+function bumpStat(bucket,id,toastText){
   mutate(d=>{
-    d.stats=d.stats||{respectGleb:0,respectMatvey:0,fuckMessGleb:0,fuckMessMatvey:0,fuckRepairGleb:0,fuckRepairMatvey:0};
-    d.stats[key]=(d.stats[key]|0)+1;
+    d.masters=d.masters&&d.masters.length?d.masters:DEFAULT_MASTERS();
+    d.stats=d.stats||{};
+    d.stats.respect=d.stats.respect||{};
+    d.stats.fuckMess=d.stats.fuckMess||{};
+    d.stats.fuckRepair=d.stats.fuckRepair||{};
+    d.stats[bucket][id]=(d.stats[bucket][id]|0)+1;
   });
   note(toastText);
   renderScore();
 }
-$('#mn').onclick=()=>{renderScore();$('#mdlg').showModal()};
+function setSecret(on){
+  secretOn=!!on;
+  const el=$('#secret-menu');
+  if(el) el.classList.toggle('hide',!secretOn);
+  if(secretOn) note('Секретное меню открыто');
+}
+
+function refreshMenu(){
+  ensureStats();
+  renderScore();
+  renderMasterActions();
+  setSecret(secretOn);
+}
+
+$('#mn').onclick=()=>{refreshMenu();$('#mdlg').showModal()};
 $('#mcl').onclick=()=>$('#mdlg').close();
 $('#mdlg').onclick=e=>{
   const b=e.target.closest('button');
   if(!b)return;
-  // пункты респекта/выебать закрываем сами точечно
-  if(b.id==='fuck-open'||b.id==='rsp-gleb'||b.id==='rsp-matvey')return;
+  if(b.id==='fuck-open'||b.id==='del-box'||b.dataset.respect||b.id.startsWith('sec-'))return;
   if(b.closest('#mdlg'))$('#mdlg').close();
 };
-$('#rsp-gleb').onclick=()=>{bumpStat('respectGleb','Респект Глебу 🔥');$('#mdlg').close()};
-$('#rsp-matvey').onclick=()=>{bumpStat('respectMatvey','Респект Матвею 🔥');$('#mdlg').close()};
+$('#master-actions').onclick=e=>{
+  const b=e.target.closest('[data-respect]');if(!b)return;
+  const id=b.dataset.respect;
+  const m=masters().find(x=>x.id===id);if(!m)return;
+  bumpStat('respect',id,'Респект '+dative(m.name)+' 🔥');
+  $('#mdlg').close();
+};
+
 let fuckReason=null;
 $('#fuck-open').onclick=()=>{$('#mdlg').close();$('#fdlg').showModal()};
 $('#fcl').onclick=()=>$('#fdlg').close();
@@ -880,20 +965,203 @@ $('#fwho-cl').onclick=()=>{$('#fwho').close();fuckReason=null};
 function openWho(reason,title){
   fuckReason=reason;
   $('#fwho-title').textContent=title;
+  const list=$('#fwho-list');
+  list.innerHTML=masters().map(m=>`<button class="mi danger" data-fuck="${esc(m.id)}">${esc(accusative(m.name))}</button>`).join('');
   $('#fdlg').close();
   $('#fwho').showModal();
 }
 $('#fuck-mess').onclick=()=>openWho('mess','Выебать за бардак');
 $('#fuck-repair').onclick=()=>openWho('repair','Выебать за косячный ремонт');
-$('#fuck-gleb').onclick=()=>{
-  if(fuckReason==='mess') bumpStat('fuckMessGleb','Выебать Глеба за бардак 💀');
-  else bumpStat('fuckRepairGleb','Выебать Глеба за косячный ремонт 💀');
+$('#fwho-list').onclick=e=>{
+  const b=e.target.closest('[data-fuck]');if(!b)return;
+  const id=b.dataset.fuck;
+  const m=masters().find(x=>x.id===id);if(!m||!fuckReason)return;
+  const bucket=fuckReason==='mess'?'fuckMess':'fuckRepair';
+  const why=fuckReason==='mess'?'за бардак':'за косячный ремонт';
+  bumpStat(bucket,id,'Выебать '+accusative(m.name)+' '+why+' 💀');
   $('#fwho').close();fuckReason=null;
 };
-$('#fuck-matvey').onclick=()=>{
-  if(fuckReason==='mess') bumpStat('fuckMessMatvey','Выебать Матвея за бардак 💀');
-  else bumpStat('fuckRepairMatvey','Выебать Матвея за косячный ремонт 💀');
-  $('#fwho').close();fuckReason=null;
+
+/* Секретное меню */
+$('#sec-add-master').onclick=()=>{
+  $('#mdlg').close();
+  $('#master-dlg-title').textContent='Добавить мастера';
+  $('#master-name').value='';
+  $('#master-dlg').showModal();
+  $('#master-name').focus();
+};
+$('#master-cl').onclick=()=>$('#master-dlg').close();
+$('#master-ok').onclick=()=>{
+  const name=($('#master-name').value||'').trim();
+  if(!name)return alert('Введите имя');
+  if(name.length<2)return alert('Слишком короткое имя');
+  const id=name.toLowerCase().replace(/\s+/g,'_').replace(/[^a-zа-яё0-9_]/gi,'')||('m_'+Date.now());
+  if(masters().some(m=>m.id===id||m.name.toLowerCase()===name.toLowerCase()))return alert('Такой мастер уже есть');
+  mutate(d=>{
+    d.masters=masters().slice();
+    d.masters.push({id,name});
+    d.stats=d.stats||{};
+    d.stats.respect=d.stats.respect||{};
+    d.stats.fuckMess=d.stats.fuckMess||{};
+    d.stats.fuckRepair=d.stats.fuckRepair||{};
+    d.stats.respect[id]=0;d.stats.fuckMess[id]=0;d.stats.fuckRepair[id]=0;
+  });
+  $('#master-dlg').close();
+  note('Мастер «'+name+'» добавлен');
+  refreshMenu();
+};
+$('#sec-del-master').onclick=()=>{
+  $('#mdlg').close();
+  const list=$('#master-del-list');
+  list.innerHTML=masters().map(m=>`<button class="mi danger" data-del-master="${esc(m.id)}">Удалить ${esc(m.name)}</button>`).join('')||'<p class="mut">Нет мастеров</p>';
+  $('#master-del-dlg').showModal();
+};
+$('#master-del-cl').onclick=()=>$('#master-del-dlg').close();
+$('#master-del-list').onclick=e=>{
+  const b=e.target.closest('[data-del-master]');if(!b)return;
+  const id=b.dataset.delMaster;
+  const m=masters().find(x=>x.id===id);if(!m)return;
+  if(!confirm('Удалить мастера «'+m.name+'» и его статистику?'))return;
+  mutate(d=>{
+    d.masters=masters().filter(x=>x.id!==id);
+    if(d.stats){
+      if(d.stats.respect) delete d.stats.respect[id];
+      if(d.stats.fuckMess) delete d.stats.fuckMess[id];
+      if(d.stats.fuckRepair) delete d.stats.fuckRepair[id];
+    }
+  });
+  $('#master-del-dlg').close();
+  note('Мастер «'+m.name+'» удалён');
+  refreshMenu();
+};
+$('#sec-clear-stats').onclick=async()=>{
+  if(!confirm('Обнулить всю статистику респектов и выебать?'))return;
+  await mutate(d=>{
+    d.stats={respect:{},fuckMess:{},fuckRepair:{}};
+    for(const m of (d.masters&&d.masters.length?d.masters:DEFAULT_MASTERS())){
+      d.stats.respect[m.id]=0;d.stats.fuckMess[m.id]=0;d.stats.fuckRepair[m.id]=0;
+    }
+  });
+  note('Статистика очищена');
+  refreshMenu();
+};
+$('#sec-clear-db').onclick=async()=>{
+  if(!confirm('Удалить ВСЕ запчасти, коробки и историю расхода? Статистика мастеров останется.'))return;
+  if(!confirm('Точно очистить базу? Это уйдёт в GitHub при синхронизации.'))return;
+  await mutate(d=>{d.parts=[];d.boxes=[];d.names={};d.log=[]});
+  note('База запчастей очищена');
+  $('#mdlg').close();
+  render();
+};
+async function wipeGithubRepo(){
+  if(!db.token) throw Error('Нет токена GitHub');
+  if(!netOk()) throw Error('Нет сети');
+  // данные репозитория и ветка
+  const repoRes=await api('');
+  if(!repoRes.ok) throw Error('Репозиторий: '+repoRes.status);
+  const repo=await repoRes.json();
+  const branch=repo.default_branch||'main';
+  // текущий commit
+  const refRes=await api('git/ref/heads/'+encodeURIComponent(branch));
+  if(!refRes.ok) throw Error('Ветка: '+refRes.status);
+  const ref=await refRes.json();
+  const parentSha=ref.object.sha;
+  // дерево всех файлов
+  const commitRes=await api('git/commits/'+parentSha);
+  if(!commitRes.ok) throw Error('Коммит: '+commitRes.status);
+  const commit=await commitRes.json();
+  const treeRes=await api('git/trees/'+commit.tree.sha+'?recursive=1');
+  if(!treeRes.ok) throw Error('Дерево: '+treeRes.status);
+  const tree=await treeRes.json();
+  const files=(tree.tree||[]).filter(x=>x.type==='blob');
+  // удаляем каждый файл через Contents API (нужен sha blob)
+  let deleted=0, failed=0;
+  for(const f of files){
+    try{
+      // актуальный sha из contents (надёжнее для Contents DELETE)
+      const metaRes=await api('contents/'+f.path.split('/').map(encodeURIComponent).join('/')+'?ref='+encodeURIComponent(branch));
+      if(metaRes.status===404){deleted++;continue}
+      if(!metaRes.ok){failed++;continue}
+      const meta=await metaRes.json();
+      const items=Array.isArray(meta)?meta:[meta];
+      for(const item of items){
+        if(item.type!=='file'||!item.sha)continue;
+        const delRes=await api('contents/'+item.path.split('/').map(encodeURIComponent).join('/'),{
+          method:'DELETE',
+          body:JSON.stringify({message:'Wipe: удаление '+item.path,sha:item.sha,branch})
+        });
+        if(delRes.ok||delRes.status===404) deleted++;
+        else failed++;
+      }
+    }catch{failed++}
+  }
+  return {deleted,failed,total:files.length,branch};
+}
+$('#sec-wipe').onclick=async()=>{
+  if(!confirm('ПОЛНОЕ удаление: все файлы в GitHub-репозитории, локальный кэш, сессия и статистика. Продолжить?'))return;
+  if(!confirm('Последнее предупреждение. Все файлы репозитория будут удалены через токен. Это необратимо.'))return;
+  try{
+    note('Удаляю файлы из GitHub…');
+    $('#mdlg').close();
+    let gh='';
+    if(netOk()&&db.token){
+      try{
+        const r=await wipeGithubRepo();
+        gh=' GitHub: удалено '+r.deleted+' из '+r.total+(r.failed?' (ошибок: '+r.failed+')':'')+'.';
+      }catch(e){
+        gh=' GitHub: '+e.message+'.';
+      }
+    }else{
+      gh=' GitHub пропущен (нет сети или токена).';
+    }
+    // локальный сброс
+    db.parts=[];db.boxes=[];db.names={};db.log=[];
+    db.masters=DEFAULT_MASTERS();
+    db.stats={respect:{},fuckMess:{},fuckRepair:{}};
+    for(const m of db.masters){db.stats.respect[m.id]=0;db.stats.fuckMess[m.id]=0;db.stats.fuckRepair[m.id]=0}
+    try{
+      const idb=await idbOpen();
+      await new Promise((res,rej)=>{const tx=idb.transaction(IDB_STORE,'readwrite');tx.objectStore(IDB_STORE).clear();tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)});
+    }catch(e){}
+    clearSession();
+    secretOn=false;
+    note('Приложение сброшено.'+gh);
+    setTimeout(()=>location.reload(),1200);
+  }catch(e){alert('Ошибка: '+e.message)}
+};
+
+
+$('#del-box').onclick=()=>{
+  $('#mdlg').close();
+  const boxes=db.boxes.slice().sort((a,b)=>a-b);
+  const list=$('#box-del-list');
+  if(!boxes.length){
+    list.innerHTML='<p class="mut">Нет коробок</p>';
+  }else{
+    list.innerHTML=boxes.map(n=>{
+      const cnt=db.parts.filter(p=>String(p.box)===String(n)).length;
+      const nm=db.names[n]?' — '+esc(db.names[n]):'';
+      return `<button class="mi danger" data-del-box="${n}">№ ${n}${nm} <span class="mut">(${cnt} шт.)</span></button>`;
+    }).join('');
+  }
+  $('#box-del-dlg').showModal();
+};
+$('#box-del-cl').onclick=()=>$('#box-del-dlg').close();
+$('#box-del-list').onclick=e=>{
+  const b=e.target.closest('[data-del-box]');if(!b)return;
+  const n=Number(b.dataset.delBox);
+  const cnt=db.parts.filter(p=>String(p.box)===String(n)).length;
+  const nm=db.names[n]?(' «'+db.names[n]+'»'):'';
+  if(!confirm('Удалить коробку № '+n+nm+' и '+cnt+' запчастей в ней?'))return;
+  mutate(d=>{
+    d.boxes=d.boxes.filter(x=>Number(x)!==n);
+    delete d.names[n];
+    d.parts=d.parts.filter(p=>String(p.box)!==String(n));
+  });
+  if(String($('#bx').value)===String(n))$('#bx').value='';
+  $('#box-del-dlg').close();
+  note('Коробка № '+n+' удалена');
+  render();
 };
 
 $('#bchips').onclick=e=>{const c=e.target.closest('.bch');if(c){$('#bx').value=c.dataset.b;render()}};
